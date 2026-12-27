@@ -755,6 +755,23 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
     end
   end
 
+  { "Pacific/Auckland" => Time.utc(2026, 10, 7, 0), "America/Los_Angeles" => Time.utc(2026, 10, 7, 7) }.each do |zone, posted|
+    [ true, false ].each do |sync_first|
+      test "a purchase the bank sent before its posting day keeps one row in #{zone} (Sync it first: #{sync_first})" do
+        users(:one).update!(time_zone: zone)
+        lunch = bought("lunch", "-9.00", Time.utc(2026, 10, 6, 17), posted:)
+        relinked = with_purchases(old: lunch, new: lunch.merge("id" => "relinked-lunch"))
+        @savings.bank_transactions.update_all(posted_at: nil)
+        sync_it(@savings.reload.replacement, relinked) if sync_first
+
+        carry_on(relinked)
+        sync_again(@access, report: relinked)
+
+        assert_equal 1, @savings.transactions.kept.where(amount_in_cents: -900).count
+      end
+    end
+  end
+
   test "rows a day apart in a chain pair only where one copy fits" do
     old = ->(id, day) { BankTransaction.new(id:, created_at: Time.utc(2026, 10, 10), amount_in_cents: -500, name_key: "coffee", occurred_on: Date.new(2026, 10, day)) }
     copy = ->(id, day) { BankTransaction.new(id:, amount_in_cents: -500, name_key: "coffee", occurred_on: Date.new(2026, 10, day), posted_at: Time.utc(2026, 10, day, 12)) }

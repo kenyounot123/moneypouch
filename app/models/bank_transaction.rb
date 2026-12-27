@@ -39,8 +39,10 @@ class BankTransaction < ApplicationRecord
   end
 
   def self.pair_up(bank_transactions, others)
-    unpaired = bank_transactions.sort_by(&:id)
-    waiting = others.to_a
+    stored = bank_transactions.sort_by(&:id)
+    copies = others.to_a
+    unpaired = stored.dup
+    waiting = copies.dup
 
     pairs = %i[ same_posting? same_day? ].flat_map do |same|
       waiting.dup.filter_map do |other|
@@ -52,14 +54,20 @@ class BankTransaction < ApplicationRecord
       end
     end
 
-    pairs + waiting.filter_map do |other|
-      near = unpaired.select { |bank_transaction| bank_transaction.day_apart?(other) }
+    pairs += only_candidates(unpaired, waiting, :day_apart?)
+    pairs + only_candidates(stored, copies, :within_a_day?).reject { |pair| pairs.flatten.intersect?(pair) }
+  end
 
-      if near.one? && waiting.one? { |rest| near.first.day_apart?(rest) }
-        [ near.first, other ]
+  def self.only_candidates(bank_transactions, others, near)
+    others.filter_map do |other|
+      candidates = bank_transactions.select { |bank_transaction| bank_transaction.public_send(near, other) }
+
+      if candidates.one? && others.one? { |rest| candidates.first.public_send(near, rest) }
+        [ candidates.first, other ]
       end
     end
   end
+  private_class_method :only_candidates
 
   def name
     BankTransaction::Name.new(payee:, description:)
@@ -70,11 +78,15 @@ class BankTransaction < ApplicationRecord
   end
 
   def same_day?(other)
-    alike_without_posted_time?(other) && occurred_on == other.occurred_on
+    alike_without_posted_time?(other) && !stored_before_posting_day?(other) && occurred_on == other.occurred_on
   end
 
   def day_apart?(other)
-    alike_without_posted_time?(other) && (occurred_on - other.occurred_on).abs == 1
+    alike_without_posted_time?(other) && !stored_before_posting_day?(other) && (occurred_on - other.occurred_on).abs == 1
+  end
+
+  def within_a_day?(other)
+    alike_without_posted_time?(other) && (occurred_on - other.occurred_on).abs <= 1
   end
 
   def absorb(copy)
@@ -134,7 +146,7 @@ class BankTransaction < ApplicationRecord
     end
 
     def alike_without_posted_time?(other)
-      !posted_on_both?(other) && same_amount_and_name?(other) && !stored_before_posting_day?(other) && [ self, other ].none? { |row| posted_long_after_purchase?(row) }
+      !posted_on_both?(other) && same_amount_and_name?(other) && [ self, other ].none? { |row| posted_long_after_purchase?(row) }
     end
 
     def stored_before_posting_day?(other)
