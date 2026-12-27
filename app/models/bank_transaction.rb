@@ -134,7 +134,11 @@ class BankTransaction < ApplicationRecord
     end
 
     def alike_without_posted_time?(other)
-      !posted_on_both?(other) && same_amount_and_name?(other) && [ self, other ].none? { |row| posted_long_after_purchase?(row) }
+      !posted_on_both?(other) && same_amount_and_name?(other) && !stored_before_posting_day?(other) && [ self, other ].none? { |row| posted_long_after_purchase?(row) }
+    end
+
+    def stored_before_posting_day?(other)
+      other.posted_at.present? && created_at.utc.to_date < other.posted_at.utc.to_date
     end
 
     def posted_long_after_purchase?(row)
