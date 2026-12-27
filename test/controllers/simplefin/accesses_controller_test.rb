@@ -170,6 +170,54 @@ class Simplefin::AccessesControllerTest < ActionDispatch::IntegrationTest
     assert_select "section > ul button", text: "Sync it", count: 1
   end
 
+  test "reconnecting holds a renamed account back until Settings asks about it" do
+    access = activate(connect_simplefin)
+    savings = access.bank_accounts.find_by!(external_id: "Demo Savings")
+    travel 1.hour
+    reconnect_with renamed_report("Premier Savings")
+    renamed = access.bank_accounts.find_by!(external_id: "Renamed Savings")
+
+    assert_select "label", text: /Premier Savings/, count: 0
+    assert_select "p", text: "Premier Savings may be an account you already sync. Settings asks about it next."
+
+    assert_no_difference -> { Transaction.count } do
+      start_syncing_checked_accounts
+    end
+
+    assert renamed.reload.pending?
+    follow_redirect!
+    assert_select "##{dom_id(savings)} select option", text: /Premier Savings/
+    assert_no_difference -> { Transaction.count } do
+      perform_enqueued_jobs { post bank_account_replacement_url(savings), params: { replacement_id: renamed.id } }
+    end
+    assert_equal "Renamed Savings", savings.reload.external_id
+  end
+
+  test "reconnecting holds an account back when its bank was renamed too" do
+    access = activate(connect_simplefin)
+    savings = access.bank_accounts.find_by!(external_id: "Demo Savings")
+    travel 1.hour
+    reconnect_with report_from_renamed_bank
+
+    assert_no_difference -> { Transaction.count } do
+      start_syncing_checked_accounts
+    end
+
+    follow_redirect!
+    assert_select "##{dom_id(savings)} select option", text: /New Bank/
+  end
+
+  test "reconnecting lists a new account when no account is missing" do
+    activate(connect_simplefin)
+    travel 1.hour
+    report = simplefin_report
+    report["accounts"] << demo_account(report, "Demo Savings").merge("id" => "New Card", "name" => "Rewards Card")
+    reconnect_with report
+
+    assert_select "label", text: /Rewards Card/, count: 1
+    assert_select "p", text: /may be an account you already sync/, count: 0
+  end
+
   test "someone without a access cannot start, sync, or disconnect" do
     patch simplefin_access_url, params: { simplefin_access: { history: "today" } }
     assert_response :not_found
@@ -180,4 +228,21 @@ class Simplefin::AccessesControllerTest < ActionDispatch::IntegrationTest
     delete simplefin_access_url
     assert_response :not_found
   end
+
+  private
+    def reconnect_with(report)
+      delete simplefin_access_url
+      stub_simplefin_claim
+      stub_simplefin_accounts(body: report.to_json)
+      post simplefin_access_url, params: { simplefin_access: { setup_token: SETUP_TOKEN } }
+      follow_redirect!
+    end
+
+    def start_syncing_checked_accounts
+      checked = css_select("input[type=checkbox][checked]").map { |checkbox| checkbox["value"] }
+
+      perform_enqueued_jobs do
+        patch simplefin_access_url, params: { simplefin_access: { account_ids: checked, history: "90_days" } }
+      end
+    end
 end
