@@ -17,8 +17,10 @@
         <p class="text-sm text-danger">SimpleFIN stopped sending this account.</p>
         <% if replacement %>
           <p class="text-sm text-tertiary">It now sends another account with this name. Is it the same one?</p>
-        <% elsif choices.any? %>
+        <% elsif choices.any? { |choice| bank_account.same_bank?(choice) } %>
           <p class="text-sm text-tertiary">It may now be one of the new accounts from this bank. Pick the same one.</p>
+        <% elsif choices.any? %>
+          <p class="text-sm text-tertiary">It may now be one of the new accounts. Pick the same one.</p>
         <% end %>
       <% elsif show_error %>
         <p class="text-sm text-danger"><%= bank_account.error_message %></p>
@@ -39,9 +41,9 @@
       <% if replacement %>
         <%= button_to "Same account", bank_account_replacement_path(bank_account), class: "outline-button" %>
       <% elsif choices.any? %>
-        <% choice_required = choices.many? || choices.any?(&:skipped?) %>
+        <% choice_required = choices.many? || choices.any? { |choice| choice.skipped? || !bank_account.same_bank?(choice) } %>
         <%= form_with url: bank_account_replacement_path(bank_account), class: "flex max-w-full items-center gap-1" do |form| %>
-          <%= form.select :replacement_id, choices.map { |choice| [ replacement_choice_label(choice), choice.id ] }, (choice_required ? { prompt: "Pick the same account" } : {}), required: choice_required, class: "min-w-0 truncate rounded-sm border border-secondary bg-transparent px-2 py-1.5 text-sm text-primary" %>
+          <%= form.select :replacement_id, choices.map { |choice| [ replacement_choice_label(choice, missing: bank_account), choice.id ] }, (choice_required ? { prompt: "Pick the same account" } : {}), required: choice_required, class: "min-w-0 truncate rounded-sm border border-secondary bg-transparent px-2 py-1.5 text-sm text-primary" %>
           <%= form.submit "Same account", class: "outline-button" %>
         <% end %>
       <% else %>

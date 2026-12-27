@@ -24,6 +24,9 @@
           <span class="w-[110px] shrink-0 text-right font-amount text-md text-tertiary group-has-checked:text-primary"><%= money bank_account.balance_in_cents if bank_account.balance_in_cents %></span>
         </label>
       <% end %>
+      <% access.possibly_renamed_accounts.each do |bank_account| %>
+        <p class="border-t border-secondary py-3 text-sm text-tertiary"><%= bank_account.name %> may be an account you already sync. Settings asks about it next.</p>
+      <% end %>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-secondary bg-level-1 px-5 py-4">
