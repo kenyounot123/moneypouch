@@ -200,12 +200,6 @@ class Simplefin::ReviewsControllerTest < ActionDispatch::IntegrationTest
       import.complete
     end
 
-    def count_queries(&)
-      count = 0
-      ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record", &)
-      count
-    end
-
     def added_by_bank(cents)
       Transaction.find(BankTransaction.unmatched.find_by!(amount_in_cents: cents).transaction_id)
     end
