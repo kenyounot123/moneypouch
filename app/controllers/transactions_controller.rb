@@ -11,6 +11,8 @@ class TransactionsController < ApplicationController
     @categories = Current.user.categories.alphabetically
     @bank_accounts = Current.user.bank_accounts.order(:name)
     @category_counts = Current.user.transactions.group(:category_id).count
+    @simplefin_access = Current.user.simplefin_access
+    @sync_state = Current.user.sync_state
     keep_categorized_for_later_page
   end
 

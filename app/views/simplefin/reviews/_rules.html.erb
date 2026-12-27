@@ -1,9 +1,13 @@
-<section class="flex min-w-0 flex-1 flex-col @2xl:sticky @2xl:top-9 @2xl:max-h-[calc(100dvh-72px)] @2xl:overflow-y-auto">
-  <div class="flex h-12.25 shrink-0 items-center justify-between border-b border-secondary pb-3">
+<section class="flex min-w-0 flex-col <%= local_assigns[:class] %>">
+  <div class="flex shrink-0 items-center justify-between border-b border-secondary pb-3 <%= local_assigns[:heading] %>">
     <h2 class="text-heading">Rules</h2>
-    <p class="text-sm text-tertiary"><%= rules.size %></p>
+    <% if rules.any? %>
+      <p class="text-sm text-tertiary"><%= rules.size %></p>
+    <% end %>
   </div>
-  <p class="pt-3 pb-2 text-sm text-tertiary">Bank transactions with these names get that category.</p>
+  <% if rules.any? %>
+    <p class="pt-3 pb-2 text-sm text-tertiary <%= local_assigns[:inset] %>">Bank transactions with these names get that category.</p>
+  <% end %>
 
   <ul class="flex flex-col">
     <% rules.each do |rule, rows| %>
@@ -20,7 +24,7 @@
       </li>
     <% end %>
     <% if rules.empty? %>
-      <li class="py-3 text-sm text-tertiary">Rules you make show up here.</li>
+      <li class="py-3 text-sm text-tertiary <%= local_assigns[:inset] %>">Rules you make show up here.</li>
     <% end %>
   </ul>
 </section>

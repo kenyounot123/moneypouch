@@ -73,15 +73,20 @@ class RuleOfferTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=dismiss]", 0
   end
 
-  test "on the Overview the picked row stays in the bank block and asks once" do
+  test "on the Overview the picked row keeps its place in Recent and asks once" do
+    9.times { |index| users(:one).transactions.create!(name: "Later #{index}", amount_in_cents: -100, occurred_on: "2026-10-06") }
     grocery = added_by_bank(-17_001)
 
     patch transaction_categorization_url(grocery), params: { categorization: { category: "Food" } }, headers: { "HTTP_REFERER" => root_url }
     follow_redirect!
 
-    assert_select "#bank_review li#transaction_#{grocery.id} [data-controller=dismiss]", 1
-    assert_select "li#transaction_#{grocery.id}", 2
+    assert_select "li#transaction_#{grocery.id}", 1
+    assert_select "li#transaction_#{grocery.id} [data-controller=dismiss]", 1
     assert_select "[data-controller=dismiss]", 1
+    assert_select "main ul li[id^=transaction_]", 7
+
+    get root_url
+    assert_select "li#transaction_#{grocery.id}", 0
   end
 
   private

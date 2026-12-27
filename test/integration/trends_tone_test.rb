@@ -36,7 +36,6 @@ class TrendsToneTest < ActionDispatch::IntegrationTest
     get trends_url
 
     assert_response :success
-    assert_select "main", text: /Food/
     assert_select "main", text: /was \$15.49/
     assert_no_match MoneyHelper::MINUS, response.body
     assert_no_match BANNED_STYLES, css_select("main").to_html

@@ -16,25 +16,32 @@
 
     <%= render "categories/spans", span: @usage.span, category: nil %>
 
+    <% usually = @usage.span.one_month? %>
     <div class="flex flex-col gap-2">
-      <div class="category-columns px-2 text-xs text-tertiary" aria-hidden="true">
+      <div class="category-columns px-2 text-xs text-tertiary" aria-hidden="true" <% if usually %>data-usually<% end %>>
         <span></span>
         <span class="@max-2xl:hidden">By month</span>
         <span class="@max-2xl:hidden">Of total</span>
+        <% if usually %>
+          <span class="text-right @max-2xl:hidden">Usually</span>
+        <% end %>
         <span class="text-right"><%= span_label @usage.span %></span>
         <span></span>
       </div>
 
       <div class="flex flex-col gap-8">
-        <% @categories.partition { |category| !category.income? }.each do |categories| %>
+        <% [ *@categories, *@usage.uncategorized ].partition { |category| !category.income? }.each do |categories| %>
           <% next if categories.empty? %>
           <% kind = category_kind categories.first %>
           <% section_total = @usage.section_total(categories) %>
           <section aria-label="<%= kind %>">
-            <div class="category-columns border-b border-primary px-2 pb-2">
+            <div class="category-columns border-b border-primary px-2 pb-2" <% if usually %>data-usually<% end %>>
               <h2 class="text-heading"><%= kind %></h2>
               <span class="@max-2xl:hidden"></span>
               <span class="@max-2xl:hidden"></span>
+              <% if usually %>
+                <span class="@max-2xl:hidden"></span>
+              <% end %>
               <p class="text-right font-amount text-secondary" data-field="section-total"><%= @usage.counts_in_section?(categories) ? money(section_total) : "—" %></p>
               <span></span>
             </div>
@@ -48,5 +55,9 @@
         <% end %>
       </div>
     </div>
+
+    <% unless demo? %>
+      <%= render "simplefin/reviews/rules", rules: @rules, heading: "px-2", inset: "px-2" %>
+    <% end %>
   </main>
 </div>

@@ -31,6 +31,11 @@ class Transaction::Query
     "##{squash(category.name)}"
   end
 
+  def self.reaches?(category, categories)
+    key = squash(category.name)
+    key.present? && categories.find { |other| squash(other.name) == key } == category
+  end
+
   def self.account_token(bank_account)
     "in:#{squash(bank_account.full_name)}"
   end

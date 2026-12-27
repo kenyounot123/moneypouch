@@ -68,6 +68,14 @@ class User < ApplicationRecord
     end
   end
 
+  def sync_state
+    if simplefin_access
+      simplefin_access.sync_state
+    else
+      :disconnected
+    end
+  end
+
   def start_import(file)
     import = imports.new(file:)
 

@@ -5,34 +5,40 @@
 </button>
 
 <div id="<%= menu_id %>" popover class="anchored-menu" data-controller="style" data-style-declarations-value="<%= style_declarations position_anchor: anchor %>">
-  <%= form_with model: category, method: :patch, class: "flex flex-col gap-1.5" do |form| %>
-    <%= form.label :name, "Rename", for: dom_id(category, :name), class: "text-xs text-tertiary" %>
-    <div class="flex gap-2">
-      <%= form.text_field :name, id: dom_id(category, :name), autocomplete: "off", required: true,
-        class: "h-8 min-w-0 flex-1 rounded-sm border border-primary bg-level-2 px-2 text-sm outline-none focus:border-(--ring-color-focus)" %>
-      <%= form.submit "Save", class: "cursor-pointer rounded-sm bg-level-3 px-3 text-sm font-medium text-secondary hover:text-primary" %>
-    </div>
+  <% if local_assigns[:open_path] %>
+    <%= link_to "Open category", open_path, class: "flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary" %>
   <% end %>
 
-  <% others = categories.reject { |other| other == category } %>
-  <% if others.any? %>
-    <%= form_with url: category_merge_path(category), method: :post, data: { turbo_confirm: merge_category_question(category, usage, others) }, class: "flex flex-col gap-1.5" do %>
-      <%= label_tag dom_id(category, :into), "Merge into", class: "text-xs text-tertiary" %>
-      <%= select_tag :into, merge_target_options(others), id: dom_id(category, :into), prompt: "Pick a category", required: true,
-        data: { controller: "auto-submit", action: "change->auto-submit#submit" },
-        class: "h-8 cursor-pointer rounded-sm border border-primary bg-level-2 px-2 text-sm" %>
+  <% unless category.default_income? %>
+    <%= form_with model: category, method: :patch, class: "flex flex-col gap-1.5" do |form| %>
+      <%= form.label :name, "Rename", for: dom_id(category, :name), class: "text-xs text-tertiary" %>
+      <div class="flex gap-2">
+        <%= form.text_field :name, id: dom_id(category, :name), autocomplete: "off", required: true,
+          class: "h-8 min-w-0 flex-1 rounded-sm border border-primary bg-level-2 px-2 text-sm outline-none focus:border-(--ring-color-focus)" %>
+        <%= form.submit "Save", class: "cursor-pointer rounded-sm bg-level-3 px-3 text-sm font-medium text-secondary hover:text-primary" %>
+      </div>
     <% end %>
-  <% end %>
 
-  <% if category.excluded? %>
-    <%= button_to "Include in totals", category_exclusion_path(category), method: :delete, class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary" %>
-  <% else %>
-    <%= button_to "Exclude from totals", category_exclusion_path(category), method: :post, class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary" %>
-  <% end %>
+    <% others = categories.reject { |other| other == category } %>
+    <% if others.any? %>
+      <%= form_with url: category_merge_path(category), method: :post, data: { turbo_confirm: merge_category_question(category, usage, others) }, class: "flex flex-col gap-1.5" do %>
+        <%= label_tag dom_id(category, :into), "Merge into", class: "text-xs text-tertiary" %>
+        <%= select_tag :into, merge_target_options(others), id: dom_id(category, :into), prompt: "Pick a category", required: true,
+          data: { controller: "auto-submit", action: "change->auto-submit#submit" },
+          class: "h-8 cursor-pointer rounded-sm border border-primary bg-level-2 px-2 text-sm" %>
+      <% end %>
+    <% end %>
 
-  <%= button_to category_path(category), method: :delete, aria: { label: "Delete #{category.name}" }, data: { turbo_confirm: delete_category_question(category, usage) },
-    form: { class: "flex border-t border-secondary pt-3" },
-    class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-danger hover:underline" do %>
-    <%= icon_tag "delete" %>Delete
+    <% if category.excluded? %>
+      <%= button_to "Include in totals", category_exclusion_path(category), method: :delete, class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary" %>
+    <% else %>
+      <%= button_to "Exclude from totals", category_exclusion_path(category), method: :post, class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary" %>
+    <% end %>
+
+    <%= button_to category_path(category), method: :delete, aria: { label: "Delete #{category.name}" }, data: { turbo_confirm: delete_category_question(category, usage) },
+      form: { class: "flex border-t border-secondary pt-3" },
+      class: "flex cursor-pointer items-center gap-1.5 text-sm font-medium text-danger hover:underline" do %>
+      <%= icon_tag "delete" %>Delete
+    <% end %>
   <% end %>
 </div>

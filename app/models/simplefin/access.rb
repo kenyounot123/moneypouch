@@ -94,6 +94,25 @@ class Simplefin::Access < ApplicationRecord
     syncs.recent(1.day).count < SYNCS_PER_DAY
   end
 
+  def sync_state
+    case status
+    when "disconnected" then :disconnected
+    when "pending" then :pending
+    when "revoked" then :revoked
+    else connected_sync_state
+    end
+  end
+
+  def next_sync_at
+    unless syncable?
+      syncs.order(created_at: :desc).offset(SYNCS_PER_DAY - 1).pick(:created_at) + 1.day
+    end
+  end
+
+  def new_transactions_count
+    syncs.where(id: syncs.succeeded.last&.id).added_transactions.count
+  end
+
   def review
     Simplefin::Review.new(syncs, duplicates: user.possible_duplicates)
   end
@@ -135,6 +154,24 @@ class Simplefin::Access < ApplicationRecord
   end
 
   private
+    def connected_sync_state
+      if syncing?
+        :syncing
+      elsif lapsed?
+        :lapsed
+      elsif !syncable?
+        :limited
+      elsif unanswered?
+        :unanswered
+      else
+        :synced
+      end
+    end
+
+    def unanswered?
+      syncs.finished.last&.unanswered?
+    end
+
     def list_accounts
       simplefin_accounts = client.accounts(balances_only: true)
 

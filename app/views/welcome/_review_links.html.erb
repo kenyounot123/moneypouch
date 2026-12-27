@@ -1,0 +1,15 @@
+<% link = "flex items-center gap-1.5 py-3 text-sm font-medium text-secondary hover:text-primary" %>
+<div class="flex flex-wrap gap-x-5">
+  <% if review.completable? %>
+    <%= link_to simplefin_review_path, class: link, data: { turbo_frame: "_top" } do %>
+      From your bank
+      <%= icon_tag "arrow-right", class: "size-3.5" %>
+    <% end %>
+  <% end %>
+  <% if review.duplicates.present? %>
+    <%= link_to simplefin_review_path(show: Simplefin::Review::DUPLICATES), class: link, data: { turbo_frame: "_top" } do %>
+      <%= pluralize review.duplicates.size, "possible duplicate" %>
+      <%= icon_tag "arrow-right", class: "size-3.5" %>
+    <% end %>
+  <% end %>
+</div>

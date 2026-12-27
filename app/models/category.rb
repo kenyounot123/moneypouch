@@ -31,6 +31,20 @@ class Category < ApplicationRecord
     income? && named?(INCOME)
   end
 
+  def needs_category?
+    false
+  end
+
+  def has_page?
+    true
+  end
+
+  def search_words(categories)
+    if Transaction::Query.reaches?(self, categories)
+      [ Transaction::Query.category_token(self) ]
+    end
+  end
+
   def revise(attributes)
     Transaction.broadcasting_once_for(user) { update(attributes) }
   rescue ActiveRecord::RecordNotUnique

@@ -42,6 +42,24 @@ module CategoriesHelper
     end
   end
 
+  def category_row_path(category, span, categories)
+    words = category.search_words(categories)
+
+    if words
+      transactions_path(q: [ *words, span_token(span) ].join(" "))
+    else
+      category_path(category, span_params(span))
+    end
+  end
+
+  def span_token(span)
+    if span.one_month?
+      "@#{month_param(span.last)}"
+    else
+      "@#{span.length}m"
+    end
+  end
+
   def month_bar_height(cents, peak, tallest = MONTH_BAR_HEIGHT)
     if cents.positive?
       [ (cents * tallest.to_f / peak).round, 2 ].max

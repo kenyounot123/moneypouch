@@ -22,8 +22,8 @@
 
     <%= render "transactions/months", query: @query, month: @month, this_month: @this_month, sort: @sort, short: true, visibility: "flex md:hidden" %>
 
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div class="flex min-w-0 flex-col gap-2.5 @xl:flex-row @xl:items-end @xl:gap-12">
+    <div class="flex flex-wrap items-end justify-between gap-6 @5xl:flex-nowrap @5xl:gap-2">
+      <div class="flex min-w-0 flex-col gap-2.5 self-start @5xl:shrink-0 @xl:flex-row @xl:items-end @xl:gap-12">
         <div class="flex flex-col gap-2.5">
           <p class="text-secondary"><%= @query.filtering? && !@query.month ? "Spent across matches" : "Spent in #{month_name @month}" %></p>
           <p class="text-display" data-field="spent"><%= money @listing.spent %></p>
@@ -39,8 +39,25 @@
         <p class="text-sm text-tertiary @xl:hidden">Income <%= money @listing.income %> · Net <%= tag.span signed_money(@listing.net), class: money_color(@listing.net) %> · <%= pluralize @listing.count, "transaction" %></p>
       </div>
 
-      <%= render "transactions/months", query: @query, month: @month, this_month: @this_month, sort: @sort, short: false, visibility: "hidden md:flex" %>
+      <div class="hidden w-full flex-row-reverse flex-wrap items-center justify-between gap-x-2 gap-y-3 md:flex @5xl:ml-auto @5xl:w-auto @5xl:max-w-md @5xl:min-w-0 @5xl:flex-col @5xl:flex-nowrap @5xl:items-end @5xl:gap-4 @5xl:self-stretch">
+        <% unless demo? %>
+          <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+            <%= render "simplefin/accesses/sync_status", access: @simplefin_access, state: @sync_state, class: "text-right" %>
+            <%= render "simplefin/accesses/sync_button", state: @sync_state %>
+          </div>
+        <% end %>
+        <%= render "transactions/months", query: @query, month: @month, this_month: @this_month, sort: @sort, short: false, visibility: "mr-auto flex @5xl:mt-auto @5xl:mr-0" %>
+      </div>
     </div>
+
+    <% unless demo? %>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 md:hidden">
+        <%= render "simplefin/accesses/sync_status", access: @simplefin_access, state: @sync_state, class: "min-w-40 flex-1" %>
+        <div class="ml-auto flex items-center gap-3">
+          <%= render "simplefin/accesses/sync_button", state: @sync_state %>
+        </div>
+      </div>
+    <% end %>
 
     <%= render "transactions/search", query: @query, month: @month, sort: @sort, listing: @listing %>
 

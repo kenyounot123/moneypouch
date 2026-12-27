@@ -16,6 +16,65 @@ class WelcomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Blue Bottle", "Old lunch" ], css_select("ul li p.font-medium").map(&:text)
   end
 
+  test "Recent shows 7 rows, newest first, with rows needing a category ahead of newer categorized ones" do
+    travel_to Time.utc(2026, 10, 15) do
+      old = add("Old unsorted", "2026-03-02")
+      older = add("Older unsorted", "2025-01-09")
+      8.times { |day| add("Sorted #{day}", "2026-10-#{format("%02d", day + 2)}", categories(:food)) }
+
+      get root_url
+
+      assert_equal [ "Sorted 7", "Sorted 6", "Sorted 5", "Sorted 4", "Sorted 3", old.name, older.name ], recent_names
+      assert_select "main ul li[id^=transaction_] button.category-field", 2
+    end
+  end
+
+  test "when more than 7 rows need a category, Recent holds the newest and the count covers them all" do
+    travel_to Time.utc(2026, 10, 15) do
+      9.times { |day| add("Unsorted #{day}", "2026-09-#{format("%02d", day + 1)}") }
+
+      get root_url
+
+      assert_equal (2..8).to_a.reverse.map { |day| "Unsorted #{day}" }, recent_names
+      assert_select "main a[href=?]", transactions_path(q: "?"), text: "9 need a category"
+    end
+  end
+
+  test "the row just added keeps a place in Recent, however old it is dated" do
+    travel_to Time.utc(2026, 10, 15) do
+      9.times { |day| add("Unsorted #{day}", "2026-09-#{format("%02d", day + 1)}") }
+
+      post transactions_url, params: { shorthand: "tea 3 2026-01-05", idempotency_key: "key-1" }, headers: { "HTTP_REFERER" => root_url }
+      follow_redirect!
+
+      assert_equal "tea", recent_names.last
+      assert_equal 7, recent_names.size
+    end
+  end
+
+  test "Coming up names the next three recurring charges with their usual day and a way to Trends" do
+    travel_to Time.utc(2026, 10, 15) do
+      { "Rent" => [ 1, -210_000 ], "Gym" => [ 3, -24_000 ], "Netflix" => [ 7, -1_500 ], "Phone" => [ 20, -8_000 ] }.each do |name, (day, cents)|
+        [ 7, 8, 9 ].each { |month| users(:one).transactions.create!(name:, amount_in_cents: cents, occurred_on: Date.new(2026, month, day), category: categories(:food)) }
+      end
+
+      get root_url
+    end
+
+    assert_select "section", text: /Coming up/ do
+      assert_select "h2", text: "Coming up"
+      assert_select "a[href=?][data-turbo-frame=_top]", trends_path, text: "Show all"
+      assert_equal [ "Phone", "Rent", "Gym" ], css_select("li p.w-28").map { |name| name.text.strip }
+      assert_select "li", text: /Rent\s+Usually on the 1st\s+\$2,100\.00/
+    end
+  end
+
+  test "Coming up is hidden without a recurring charge" do
+    get root_url
+
+    assert_select "h2", text: "Coming up", count: 0
+  end
+
   test "an account SimpleFIN stopped sending is named once, calmly, with a way to Settings" do
     access = connect_simplefin
     activate(access)
@@ -547,4 +606,13 @@ class WelcomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-composer-categories-value=?]", '["Bills","Food","groceries","Income"]'
   end
+
+  private
+    def add(name, occurred_on, category = nil)
+      users(:one).transactions.create!(name:, amount_in_cents: -100, occurred_on:, category:)
+    end
+
+    def recent_names
+      css_select("main ul li[id^=transaction_] p.font-medium").map { |name| name.text.strip }
+    end
 end

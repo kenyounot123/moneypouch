@@ -4,9 +4,11 @@ class Trends
   MONTHS = 12
   FULL_MONTHS_NEEDED = 2
   USUAL_MONTHS = 6
+  USUAL_MONTHS_WITH_MONEY = 2
   REGULAR_MONTHS = 3
   CHARGE_AMOUNT_SPREAD = 0.2
   CHARGE_STOPPED_AFTER = 45
+  COMING_UP = 3
 
   Month = Data.define(:month, :income, :spent) do
     def net
@@ -22,7 +24,7 @@ class Trends
     end
   end
 
-  Line = Data.define(:category, :series, :current, :usual) do
+  Line = Data.define(:category, :series, :usual) do
     def label
       category&.name || "Uncategorized"
     end
@@ -32,12 +34,40 @@ class Trends
     end
   end
 
-  Recurring = Data.define(:name, :amount, :previous_amount, :day, :last_on)
+  Recurring = Data.define(:name, :amount, :previous_amount, :day, :last_on) do
+    def next_on(today)
+      (1..).lazy.map { |ahead| usual_day_of(last_on >> ahead) }.find { |on| on >= today }
+    end
+
+    private
+      def usual_day_of(month)
+        month.change(day: [ day, month.end_of_month.day ].min)
+      end
+  end
 
   Source = Data.define(:name, :total, :days, :first_on)
 
   Entry = Data.define(:on, :category_id, :name, :cents)
   private_constant :Entry
+
+  def self.usual(months_before)
+    recent = months_before.last(USUAL_MONTHS).map { |cents| [ cents, 0 ].max }
+
+    if recent.count(&:positive?) >= USUAL_MONTHS_WITH_MONEY
+      median(recent)
+    end
+  end
+
+  def self.median(values)
+    sorted = values.sort
+    middle = sorted.size / 2
+
+    if sorted.size.odd?
+      sorted[middle]
+    else
+      (sorted[middle - 1] + sorted[middle]) / 2
+    end
+  end
 
   attr_reader :today
 
@@ -68,6 +98,10 @@ class Trends
 
   def recurring_total
     recurring.sum(&:amount)
+  end
+
+  def coming_up
+    recurring.sort_by { |charge| [ charge.next_on(today), -charge.amount, charge.name.downcase ] }.first(COMING_UP)
   end
 
   def sources
@@ -148,13 +182,13 @@ class Trends
 
     def recurring_from(rows)
       months = rows.map { |row| row.on.beginning_of_month }.uniq.size
-      typical = median(rows.map(&:cents))
+      typical = self.class.median(rows.map(&:cents))
       steady = typical.positive? && rows.all? { |row| (row.cents - typical).abs <= typical * CHARGE_AMOUNT_SPREAD }
 
       if months >= REGULAR_MONTHS && rows.size <= months && steady
         latest, before = rows.last, rows[-2]
         Recurring.new(name: latest.name, amount: latest.cents, previous_amount: (before.cents unless before.cents == latest.cents),
-          day: median(rows.map { |row| row.on.day }), last_on: latest.on)
+          day: self.class.median(rows.map { |row| row.on.day }), last_on: latest.on)
       end
     end
 
@@ -170,24 +204,12 @@ class Trends
     def lines_from(all_series)
       categories = Category.where(id: all_series.keys.compact).index_by(&:id)
 
-      all_series.map { |category_id, series| Line.new(category: categories[category_id], series:, current: series.fetch(current), usual: usual_of(series)) }
+      all_series.map { |category_id, series| Line.new(category: categories[category_id], series:, usual: usual_of(series)) }
         .sort_by { |line| [ -line.total, line.label.downcase ] }
     end
 
     def usual_of(series)
-      recent = periods[0...-1].last(USUAL_MONTHS).map { |period| series.fetch(period) }
-      median(recent) if recent.count(&:positive?) >= 2
-    end
-
-    def median(values)
-      sorted = values.sort
-      middle = sorted.size / 2
-
-      if sorted.size.odd?
-        sorted[middle]
-      else
-        (sorted[middle - 1] + sorted[middle]) / 2
-      end
+      self.class.usual(periods[0...-1].map { |period| series.fetch(period) })
     end
 
     def total_in(all_series, period)

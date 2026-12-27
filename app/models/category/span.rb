@@ -1,6 +1,6 @@
 class Category::Span
   LENGTHS = [ 1, 3, 12 ]
-  DEFAULT_LENGTH = 3
+  DEFAULT_LENGTH = 1
 
   attr_reader :months
 
