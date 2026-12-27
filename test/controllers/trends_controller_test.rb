@@ -73,38 +73,6 @@ class TrendsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "lists spending categories largest first, each with a row of monthly cells, the present month and its usual" do
-    [ "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09" ].each { |month| add(-10_000, "#{month}-10", "Meal", categories(:food)) }
-    add(-2_550, "2026-10-03", "Lunch", categories(:food))
-    add(-500, "2026-10-04", "Gum")
-    add 300_000, "2026-09-01", "Pay", categories(:income)
-
-    get trends_url
-
-    assert_select "section[aria-labelledby=categories-heading] > div[aria-hidden=true]", text: /\ANov\s+Dec.*Oct\s+Present month\z/m
-    assert_select "section[aria-labelledby=categories-heading] li p.min-w-0", text: /\S/ do |names|
-      assert_equal [ "Food", "Uncategorized" ], names.map { |name| name.text.strip }
-    end
-    assert_select "li", text: /Food/ do
-      assert_select "a[href='#{category_path(categories(:food), month: "2026-10")}']", text: "Food"
-      assert_select "div[aria-hidden=true] > div", count: 12
-      assert_select "p.font-amount", text: "$25.50"
-      assert_select "p.text-tertiary", text: "usually $100.00"
-    end
-    assert_select "section[aria-labelledby=categories-heading] .sr-only table" do
-      assert_select "thead th", count: 13
-      assert_select "thead th:last-child", text: "October 2026 (present)"
-      assert_select "tbody tr th[scope=row]", text: "Food"
-      assert_select "tbody tr:first-child td:nth-of-type(11)", text: "$100.00"
-      assert_select "tbody tr:first-child td:last-child", text: "$25.50"
-    end
-    assert_select "li", text: /Uncategorized/ do
-      assert_select "a", count: 0
-      assert_select "p.text-tertiary", text: /usually/, count: 0
-    end
-    assert_select "section[aria-labelledby=categories-heading] a", text: "Income", count: 0
-  end
-
   test "shares good news in success green, linking to the month it is about, and hides the section without any" do
     add_two_full_months
     get trends_url
@@ -140,6 +108,34 @@ class TrendsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_select "li p.text-sm", text: "Usually on the 1st"
     end
+  end
+
+  test "a charge or an income source opens its transactions from anywhere on its row" do
+    [ "2026-08-01", "2026-09-01", "2026-10-01" ].each { |on| add(-120_000, on, "Rent") }
+    add 200_000, "2026-09-15", %(Acme "Payroll")
+    add(-100, "2026-08-02", "Snack")
+
+    get trends_url
+
+    assert_select "section[aria-labelledby=recurring-heading] li > a[href=?]", transactions_path(q: %("Rent")) do
+      assert_select "p.truncate", text: "Rent"
+      assert_select "p.font-amount", text: "$1,200.00"
+    end
+    assert_select "section[aria-labelledby=income-heading] li > a[href=?]", transactions_path(q: %("Acme Payroll")) do
+      assert_select "p.font-amount", text: "$2,000.00"
+    end
+
+    get transactions_url(q: %("Rent"))
+
+    assert_select "main section li", 3
+  end
+
+  test "has no spending by category grid" do
+    add_two_full_months
+
+    get trends_url
+
+    assert_select "h2", text: "Spending by category", count: 0
   end
 
   test "has no recurring section without a recurring charge" do

@@ -1,6 +1,8 @@
 class Transaction < ApplicationRecord
   include Bankable, Broadcastable, Categorizable, Discardable, Exportable, Importable, Mergeable, Searchable
 
+  RECENT_ROWS = 7
+
   belongs_to :user
 
   normalizes :note, with: ->(note) { note.strip.presence }
@@ -22,6 +24,14 @@ class Transaction < ApplicationRecord
   scope :categorized, -> { where.not(category_id: nil) }
   scope :transfers, -> { where(transfer: true) }
   scope :in_category, ->(category) { where(category:) }
+
+  def self.recent(keeping:)
+    ids = where(id: keeping.compact).ids
+    ids += needing_category.latest.where.not(id: ids).limit(RECENT_ROWS - ids.size).ids
+    ids += latest.where.not(id: ids).limit(RECENT_ROWS - ids.size).ids
+
+    listed.where(id: ids)
+  end
 
   def self.counted_sql
     "NOT transactions.transfer AND NOT transactions.excluded AND (transactions.category_id IS NULL OR transactions.category_id NOT IN (#{Category.excluded.select(:id).to_sql}))"

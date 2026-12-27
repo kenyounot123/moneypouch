@@ -1,5 +1,7 @@
 <%= render layout: "help/term", locals: { term: "Spent" } do %>Money out, minus refunds.<% end %>
 <%= render layout: "help/term", locals: { term: "Where it went" } do %>Your categories, largest first.<% end %>
 <%= render layout: "help/term", locals: { term: "Uncategorized" } do %>Has no category yet.<% end %>
-<%= render layout: "help/term", locals: { term: square_tag(:gold) } do %>A bank transaction that needs a category.<% end %>
+<%= render layout: "help/term", locals: { term: gold_square_tag } do %>A bank transaction that needs a category.<% end %>
 <%= render layout: "help/term", locals: { term: "Summary" } do %>Income and spent, side by side, over six periods.<% end %>
+<%= render layout: "help/term", locals: { term: "Sync now" } do %>Brings in new transactions from your bank.<% end %>
+<%= render layout: "help/term", locals: { term: "Coming up" } do %>The next recurring charges, by their usual day.<% end %>

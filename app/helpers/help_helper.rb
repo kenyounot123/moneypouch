@@ -42,13 +42,8 @@ module HelpHelper
     section.parameterize
   end
 
-  def square_tag(kind)
-    case kind
-    when :gold
-      tag.span class: "inline-block size-1.5 rounded-[1px] bg-highlight align-middle"
-    when :dashed
-      tag.span class: "inline-block size-2.5 rounded-[1px] bg-data-soft align-middle outline-1 outline-offset-1 outline-dashed outline-(--background-color-data)"
-    end
+  def gold_square_tag
+    tag.span class: "inline-block size-1.5 rounded-[1px] bg-highlight align-middle"
   end
 
   def category_link_tag(name)

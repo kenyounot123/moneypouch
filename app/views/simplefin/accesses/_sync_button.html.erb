@@ -1,0 +1,23 @@
+<% touch = "pointer-coarse:min-h-10" %>
+<% outline = "outline-button #{touch}" %>
+<% unavailable = "#{outline} disabled:cursor-default disabled:text-tertiary disabled:hover:bg-level-2" %>
+<% sync_now = safe_join([ icon_tag("sync", class: "size-3.5"), "Sync now" ]) %>
+<% case state %>
+<% when :disconnected %>
+  <%= link_to "Connect your bank", new_simplefin_access_path, class: outline, data: { turbo_frame: "_top" } %>
+<% when :pending %>
+  <%= link_to "See Settings", settings_path, class: outline, data: { turbo_frame: "_top" } %>
+<% when :revoked %>
+  <%= link_to "Reconnect", new_simplefin_access_path, class: outline, data: { turbo_frame: "_top" } %>
+<% when :syncing %>
+  <button type="button" disabled class="<%= unavailable %>"><%= icon_tag "sync", class: "size-3.5 animate-spin" %>Syncing…</button>
+<% when :limited %>
+  <button type="button" disabled class="<%= unavailable %>"><%= sync_now %></button>
+<% when :lapsed %>
+  <div class="flex items-center gap-3">
+    <%= button_to sync_now, simplefin_sync_path, form: { data: { turbo_frame: "_top" } }, class: "header-button flex items-center gap-1.5 #{touch}" %>
+    <%= link_to_simplefin "Renew on SimpleFIN", class: touch, data: { turbo_frame: "_top" } %>
+  </div>
+<% else %>
+  <%= button_to sync_now, simplefin_sync_path, form: { data: { turbo_frame: "_top" } }, class: outline %>
+<% end %>

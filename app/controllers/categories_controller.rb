@@ -4,6 +4,7 @@ class CategoriesController < ApplicationController
   def index
     @categories = Current.user.categories.alphabetically
     @usage = Category::Usage.new(Current.user, span)
+    @rules = Current.user.rules.latest.with_row_counts
   end
 
   def show

@@ -31,7 +31,7 @@ class Help::Topic < Data.define(:slug, :title, :section, :pages)
     "Bank sync" => [
       [ "connect-a-bank", "Connect a bank", %w[ settings ] ],
       [ "gold-square", "The gold square", [] ],
-      [ "make-a-rule", "Use the same category every time", %w[ review ] ],
+      [ "make-a-rule", "Use the same category every time", %w[ review categories ] ],
       [ "possible-duplicates", "Possible duplicates", [] ],
       [ "automatic-transfers", "Why a transfer was marked for me", %w[ review transactions ] ]
     ],
