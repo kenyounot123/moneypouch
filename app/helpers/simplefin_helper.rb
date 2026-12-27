@@ -46,8 +46,8 @@ module SimplefinHelper
   end
 
   def replacement_choice_label(choice, missing:)
-    name = missing.same_bank?(choice) ? choice.name : choice.full_name
-    [ name, (money(choice.balance_in_cents) if choice.balance_in_cents) ].compact.join(" · ")
+    bank = choice.institution unless missing.same_bank?(choice)
+    [ choice.name, bank, (money(choice.balance_in_cents) if choice.balance_in_cents) ].compact.join(" · ")
   end
 
   def rule_just_made?(rule)

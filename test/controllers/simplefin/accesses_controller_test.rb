@@ -178,7 +178,7 @@ class Simplefin::AccessesControllerTest < ActionDispatch::IntegrationTest
     renamed = access.bank_accounts.find_by!(external_id: "Renamed Savings")
 
     assert_select "label", text: /Premier Savings/, count: 0
-    assert_select "p", text: "Premier Savings may be an account you already sync. Settings asks about it next."
+    assert_select "p", text: "Premier Savings may be an account you already sync. It waits for you in Settings."
 
     assert_no_difference -> { Transaction.count } do
       start_syncing_checked_accounts

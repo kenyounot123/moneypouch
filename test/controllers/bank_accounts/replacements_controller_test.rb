@@ -190,7 +190,7 @@ class BankAccounts::ReplacementsControllerTest < ActionDispatch::IntegrationTest
     get settings_url
 
     assert_select "##{dom_id(@savings)}", text: /It may now be one of the new accounts. Pick the same one./
-    assert_equal [ "Pick the same account", "New Bank SimpleFIN Savings · $114,685.51" ], css_select("##{dom_id(@savings)} select option").map(&:text)
+    assert_equal [ "Pick the same account", "SimpleFIN Savings · New Bank · $114,685.51" ], css_select("##{dom_id(@savings)} select option").map(&:text)
     assert css_select("##{dom_id(@savings)} select").first.key?("required")
 
     assert_no_difference -> { Transaction.count } do
