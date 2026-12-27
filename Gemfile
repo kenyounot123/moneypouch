@@ -37,7 +37,7 @@ gem "thruster", require: false
 gem "geared_pagination", "~> 1.2"
 
 # csv left the default gems in Ruby 3.4
-gem "csv", "~> 3.3"
+gem "csv", "~> 3.4"
 gem "roo", "~> 4.0"
 
 group :development, :test do
