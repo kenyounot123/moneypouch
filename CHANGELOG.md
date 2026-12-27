@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.28.1](https://github.com/kenyounot123/moneypouch/compare/v0.28.0...v0.28.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **bank-sync:** hold a renamed account for Same account instead of syncing it twice ([#292](https://github.com/kenyounot123/moneypouch/issues/292)) ([aac7b96](https://github.com/kenyounot123/moneypouch/commit/aac7b969e1658a782ffa82bbe5364c0a42d3ed2a))
+* **bank-sync:** keep a daily purchase when the relink moves its day ([#295](https://github.com/kenyounot123/moneypouch/issues/295)) ([9abf114](https://github.com/kenyounot123/moneypouch/commit/9abf11466ff36ba4d2e4fda6232fe9062071061d))
+* **deps:** patch websocket, rack and spreadsheet security advisories ([#291](https://github.com/kenyounot123/moneypouch/issues/291)) ([05488b3](https://github.com/kenyounot123/moneypouch/commit/05488b37cd6731dc00d4f74761fd261958efb52a))
+
 ## [0.28.0](https://github.com/kenyounot123/moneypouch/compare/v0.27.0...v0.28.0) (2026-11-26)
 
 
