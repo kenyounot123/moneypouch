@@ -1,7 +1,8 @@
 <% show_error = bank_account.error_message && !dimmed %>
 <% show_missing = bank_account.missing? && !dimmed %>
 <% replacement = bank_account.replacement if show_missing %>
-<% choices = bank_account.replacement_choices.to_a if show_missing && !replacement %>
+<% choices = show_missing && !replacement ? bank_account.replacement_choices.to_a : [] %>
+<% from_another_bank = choices.any? { |choice| !bank_account.same_bank?(choice) } %>
 <li id="<%= dom_id bank_account %>" class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-secondary py-3">
   <div class="flex min-w-0 grow basis-[200px] flex-col gap-0.5">
     <% if bank_account.pending? %>
@@ -17,10 +18,10 @@
         <p class="text-sm text-danger">SimpleFIN stopped sending this account.</p>
         <% if replacement %>
           <p class="text-sm text-tertiary">It now sends another account with this name. Is it the same one?</p>
-        <% elsif choices.any? { |choice| bank_account.same_bank?(choice) } %>
-          <p class="text-sm text-tertiary">It may now be one of the new accounts from this bank. Pick the same one.</p>
-        <% elsif choices.any? %>
+        <% elsif from_another_bank %>
           <p class="text-sm text-tertiary">It may now be one of the new accounts. Pick the same one.</p>
+        <% elsif choices.any? %>
+          <p class="text-sm text-tertiary">It may now be one of the new accounts from this bank. Pick the same one.</p>
         <% end %>
       <% elsif show_error %>
         <p class="text-sm text-danger"><%= bank_account.error_message %></p>
@@ -41,7 +42,7 @@
       <% if replacement %>
         <%= button_to "Same account", bank_account_replacement_path(bank_account), class: "outline-button" %>
       <% elsif choices.any? %>
-        <% choice_required = choices.many? || choices.any? { |choice| choice.skipped? || !bank_account.same_bank?(choice) } %>
+        <% choice_required = choices.many? || from_another_bank || choices.any?(&:skipped?) %>
         <%= form_with url: bank_account_replacement_path(bank_account), class: "flex max-w-full items-center gap-1" do |form| %>
           <%= form.select :replacement_id, choices.map { |choice| [ replacement_choice_label(choice, missing: bank_account), choice.id ] }, (choice_required ? { prompt: "Pick the same account" } : {}), required: choice_required, class: "min-w-0 truncate rounded-sm border border-secondary bg-transparent px-2 py-1.5 text-sm text-primary" %>
           <%= form.submit "Same account", class: "outline-button" %>
