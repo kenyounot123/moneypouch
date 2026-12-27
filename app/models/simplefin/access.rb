@@ -126,8 +126,12 @@ class Simplefin::Access < ApplicationRecord
     bank_accounts.missing.filter_map(&:replacement)
   end
 
+  def possibly_renamed_accounts
+    bank_accounts.missing.reject(&:replacement).flat_map { |bank_account| bank_account.replacement_choices.pending }.uniq
+  end
+
   def pickable_accounts
-    bank_accounts.where.not(id: replacements).order(:id)
+    bank_accounts.where.not(id: replacements + possibly_renamed_accounts).order(:id)
   end
 
   private

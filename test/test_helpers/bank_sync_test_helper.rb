@@ -36,6 +36,17 @@ module BankSyncTestHelper
     end
   end
 
+  def renamed_report(name)
+    simplefin_report.tap { |report| demo_account(report, "Demo Savings").merge!("id" => "Renamed Savings", "name" => name) }
+  end
+
+  def report_from_renamed_bank
+    simplefin_report.tap do |report|
+      report["connections"].each { |connection| connection["org_name"] = "New Bank" }
+      report["accounts"].each { |account| account["id"] = "New Bank #{account["id"]}" }
+    end
+  end
+
   def demo_account(report, external_id)
     report["accounts"].find { |account| account["id"] == external_id }
   end

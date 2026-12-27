@@ -181,6 +181,39 @@ class BankAccounts::ReplacementsControllerTest < ActionDispatch::IntegrationTest
     assert_not BankAccount.exists?(replacement.id)
   end
 
+  test "an account whose bank was renamed offers the new accounts and always asks for a pick" do
+    without_checking = report_from_renamed_bank
+    without_checking["accounts"].keep_if { |account| account["id"] == "New Bank Demo Savings" }
+    sync_again(@access, report: without_checking)
+    renamed = @access.bank_accounts.find_by!(external_id: "New Bank Demo Savings")
+
+    get settings_url
+
+    assert_select "##{dom_id(@savings)}", text: /It may now be one of the new accounts. Pick the same one./
+    assert_equal [ "Pick the same account", "SimpleFIN Savings · New Bank · $114,685.51" ], css_select("##{dom_id(@savings)} select option").map(&:text)
+    assert css_select("##{dom_id(@savings)} select").first.key?("required")
+
+    assert_no_difference -> { Transaction.count } do
+      perform_enqueued_jobs { post bank_account_replacement_url(@savings), params: { replacement_id: renamed.id } }
+    end
+    assert_equal "New Bank Demo Savings", @savings.reload.external_id
+  end
+
+  test "an account from another bank that SimpleFIN sent beside the missing one is not offered" do
+    report = simplefin_report
+    report["connections"] = [ *report["connections"], { "conn_id" => "CON-OTHER", "org_name" => "Other Bank" } ]
+    report["accounts"] << demo_account(report, "Demo Savings").merge("id" => "Elsewhere", "conn_id" => "CON-OTHER")
+    sync_again(@access, report:)
+    travel 1.hour
+    report["accounts"].keep_if { |account| account["id"] == "Elsewhere" }
+    sync_again(@access, report:)
+
+    get settings_url
+
+    assert_select "##{dom_id(@savings)}", text: /stopped sending this account/
+    assert_select "##{dom_id(@savings)} select", count: 0
+  end
+
   test "a skipped account from the missing one's bank is still offered as the same account" do
     report = simplefin_report
     demo_account(report, "Demo Savings").merge!("id" => "Renamed Savings", "name" => "Premier Savings")
