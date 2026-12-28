@@ -25,6 +25,10 @@ export default class extends Controller {
     this.undoTarget.click()
   }
 
+  returnToField() {
+    if (this.dialogTarget.open) this.composerOutlet.focus()
+  }
+
   dismiss(event) {
     if (event.target === this.dialogTarget) this.dialogTarget.close()
   }
