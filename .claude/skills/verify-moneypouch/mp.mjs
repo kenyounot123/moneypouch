@@ -17,6 +17,7 @@ const CHROME = process.env.MP_CHROME || [
 ].find((p) => p && fs.existsSync(p))
 
 const VALUE_FLAGS = new Set(["port", "delay", "text", "timeout", "end", "log", "report", "scale"])
+const SWITCH_FLAGS = new Set(["clear", "covered", "full", "gone"])
 
 const NAMED_KEYS = {
   Enter: { code: "Enter", vk: 13, text: "\r" }, Escape: { code: "Escape", vk: 27 },
@@ -86,6 +87,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith("--")) { rest.push(argv[i]); continue }
     const key = argv[i].slice(2)
+    if (!VALUE_FLAGS.has(key) && !SWITCH_FLAGS.has(key)) die(`unknown option ${JSON.stringify(argv[i])}`)
     flags[key] = VALUE_FLAGS.has(key) ? (argv[++i] ?? die(`--${key} needs a value`)) : true
   }
   return { flags, rest }
@@ -188,7 +190,7 @@ async function cdpSession(port) {
   const typeChar = (ch) => PRINTABLE.has(ch) ? key(ch) : send("Input.insertText", { text: ch })
   const focus = (selector) => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return false; e.focus(); return document.activeElement === e })()`)
   const hover = async (selector) => {
-    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+    const box = await evaluate(`(async () => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: "center" }); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
     if (!box) die(`no element matches ${selector} on ${await evaluate("location.href")}`)
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...box })
     return box

@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-Sidebar, Trends.
+Sidebar, Trends. Or `Show all` beside Coming up on the Overview.
 
 ## Driving it with mp.mjs
 
@@ -21,4 +21,4 @@ Sidebar, Trends.
 
 ## Gotchas
 
-- The demo data from `bin/rails "dev:transactions[N]"` spreads over 365 days, so the page is ready, but which notes and recurring charges show depends on the random rows.
+- The demo data from `bin/rails "dev:transactions[N]"` spreads over 365 days, so the page is ready, but which notes show depends on the random rows. The monthly rows are fixed, so after one run Recurring charges lists Rent, Equinox, Comcast, Verizon, Netflix, and Spotify, and Income lists Paycheck. A second run doubles every monthly row, which breaks the one-row-a-month rule, and Recurring charges and the Overview's Coming up disappear.

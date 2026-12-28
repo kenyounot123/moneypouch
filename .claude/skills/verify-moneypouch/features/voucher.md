@@ -41,6 +41,6 @@ A user reaches it through the composer on `/`. Every keystroke renders `GET /vou
 - `today:` is required. In a request `Date.current` is the browser's zone from the `time_zone` cookie (UTC when the cookie is missing or unknown). In `query` it is the app zone, UTC, so a lane run near midnight can shift `today` and `yesterday`.
 - The `demo` user has no transactions in a fresh database, so inference returns `nil` until `dev:transactions` runs. Its names look like `Blue Bottle` or `Blue Bottle Mission`, not `coffee`.
 - A weekday word inside a name reads as a date: `Ruby Tuesday 25` reads `name: "Ruby"`.
-- An impossible date such as `feb 30` stays in the name, and a typed year outside 20 years back to 1 year ahead stays in the name.
+- An impossible date such as `feb 30` stays in the name. A typed year outside 20 years back to 1 year ahead is not read as a year: `9/26/1990` stays in the name whole, but `sep 26 1990` reads Sep 26 and leaves `1990` as a bare number, so `coffee 5 sep 26 1990` reads $1,990.00 and `coffee $5 sep 26 1990` reads name `coffee 1990`.
 - An amount of zero or over 7 dollar digits stays in the name.
 - Shell quoting: wrap the Ruby in single quotes and use double quotes inside. A `$` inside single quotes is safe.
