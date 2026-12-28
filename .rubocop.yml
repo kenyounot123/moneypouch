@@ -1,6 +1,13 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
+require:
+  - ./.rubocop/plain_control_flow.rb
+
+AllCops:
+  Exclude:
+    - ".claude/**/*"
+
 # Overwrite or add rules to create your own house style
 #
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
@@ -22,3 +29,6 @@ Lint/AssignmentInCondition:
 Style/CaseLikeIf:
   Enabled: true
   MinBranchesCount: 3
+
+MoneyPouch/PlainControlFlow:
+  Enabled: true

@@ -1,0 +1,276 @@
+.github/workflows/ci.yml: # services:
+.github/workflows/ci.yml: #  redis:
+.github/workflows/ci.yml: #    image: valkey/valkey:8
+.github/workflows/ci.yml: #    ports:
+.github/workflows/ci.yml: #      - 6379:6379
+.github/workflows/ci.yml: #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+.github/workflows/ci.yml: # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+.github/workflows/ci.yml: # REDIS_URL: redis://localhost:6379/0
+.rubocop.yml: # Omakase Ruby styling for Rails
+.rubocop.yml: # Overwrite or add rules to create your own house style
+.rubocop.yml: #
+.rubocop.yml: # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
+.rubocop.yml: # Layout/SpaceInsideArrayLiteralBrackets:
+.rubocop.yml: #   Enabled: false
+Dockerfile: # syntax=docker/dockerfile:1
+Dockerfile: # check=error=true
+Dockerfile: # This Dockerfile is designed for production, not development. Build and run it by hand:
+Dockerfile: # docker build -t moneypouch .
+Dockerfile: # docker run -d -p 8080:80 -v moneypouch-data:/rails/storage --name moneypouch moneypouch
+Dockerfile: # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
+Dockerfile: # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
+Dockerfile: # Rails app lives here
+Dockerfile: # Install base packages
+Dockerfile: # Set production environment variables and enable jemalloc for reduced memory usage and latency.
+Dockerfile: # Throw-away build stage to reduce size of final image
+Dockerfile: # Install packages needed to build gems
+Dockerfile: # Install application gems
+Dockerfile: # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
+Dockerfile: # Copy application code
+Dockerfile: # Precompile bootsnap code for faster boot times.
+Dockerfile: # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
+Dockerfile: # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
+Dockerfile: # Final stage for app image
+Dockerfile: # Run and own only the runtime files as a non-root user for security
+Dockerfile: # Copy built artifacts: gems, application
+Dockerfile: # Entrypoint prepares the database.
+Dockerfile: # Start server via Thruster by default, this can be overwritten at runtime
+Gemfile: # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
+Gemfile: # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
+Gemfile: # Use sqlite3 as the database for Active Record
+Gemfile: # Use the Puma web server [https://github.com/puma/puma]
+Gemfile: # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
+Gemfile: # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
+Gemfile: # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
+Gemfile: # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
+Gemfile: # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
+Gemfile: # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
+Gemfile: # Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
+Gemfile: # Reduces boot times through caching; required in config/boot.rb
+Gemfile: # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
+Gemfile: # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
+Gemfile: # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
+Gemfile: # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
+Gemfile: # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
+Gemfile: # Use console on exceptions pages [https://github.com/rails/web-console]
+Rakefile: # Add your own tasks in files placed in lib/tasks ending in .rake,
+Rakefile: # for example lib/tasks/capistrano.rake, and they will automatically be available to Rake.
+app/assets/stylesheets/application.css: /*
+app/controllers/application_controller.rb: # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
+app/controllers/application_controller.rb: # Changes to the importmap will invalidate the etag for HTML responses
+app/javascript/application.js: // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
+app/javascript/controllers/application.js: // Configure Stimulus development experience
+app/javascript/controllers/index.js: // Import and register all your controllers from the importmap via controllers/**/*_controller
+app/views/layouts/application.html.erb: <%# Includes all stylesheet files in app/assets/stylesheets %>
+bin/dev: # Default to port 3000 if not specified
+bin/dev: # Let the debug gem allow remote connections,
+bin/dev: # but avoid loading until `debugger` is called
+bin/docker-entrypoint: # If running the rails server then create or migrate existing database
+bin/rubocop: # Explicit RuboCop config increases performance slightly while avoiding config confusion.
+bin/setup: # This script is a way to set up or update your development environment automatically.
+bin/setup: # This script is idempotent, so that you can run it at any time and get an expectable outcome.
+bin/setup: # Add necessary setup steps to this file.
+bin/setup: # puts "\n== Copying sample files =="
+bin/setup: # unless File.exist?("config/database.yml")
+bin/setup: #   FileUtils.cp "config/database.yml.sample", "config/database.yml"
+bin/setup: # end
+bin/setup: # flush the output before exec(2) so that it displays
+config.ru: # This file is used by Rack-based servers to start the application.
+config/application.rb: # Require the gems listed in Gemfile, including any gems
+config/application.rb: # you've limited to :test, :development, or :production.
+config/application.rb: # Initialize configuration defaults for originally generated Rails version.
+config/application.rb: # Please, add to the `ignore` list any other `lib` subdirectories that do
+config/application.rb: # not contain `.rb` files, or that should not be reloaded or eager loaded.
+config/application.rb: # Common ones are `templates`, `generators`, or `middleware`, for example.
+config/application.rb: # Configuration for the application, engines, and railties goes here.
+config/application.rb: #
+config/application.rb: # These settings can be overridden in specific environments using the files
+config/application.rb: # in config/environments, which are processed later.
+config/application.rb: #
+config/application.rb: # config.time_zone = "Central Time (US & Canada)"
+config/application.rb: # config.eager_load_paths << Rails.root.join("extras")
+config/boot.rb: # Set up gems listed in the Gemfile.
+config/boot.rb: # Speed up boot time by caching expensive operations.
+config/bundler-audit.yml: # Audit all gems listed in the Gemfile for known security problems by running bin/bundler-audit.
+config/bundler-audit.yml: # CVEs that are not relevant to the application can be enumerated on the ignore list below.
+config/cable.yml: # Async adapter only works within the same process, so for manually triggering cable updates from a console,
+config/cable.yml: # and seeing results in the browser, you must do so from the web console (running inside the dev process),
+config/cable.yml: # not a terminal started via bin/rails console! Add "console" to any action or any ERB template view
+config/cable.yml: # to make the web console appear.
+config/cache.yml: # Cap age of oldest cache entry to fulfill retention policies
+config/cache.yml: # max_age: <%= 60.days.to_i %>
+config/ci.rb: # Run using bin/ci
+config/ci.rb: # Optional: Run system tests
+config/ci.rb: # step "Tests: System", "bin/rails test:system"
+config/ci.rb: # Optional: set a green GitHub commit status to unblock PR merge.
+config/ci.rb: # Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.
+config/ci.rb: # if success?
+config/ci.rb: #   step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"
+config/ci.rb: # else
+config/ci.rb: #   failure "Signoff: CI failed. Do not merge or deploy.", "Fix the issues and try again."
+config/ci.rb: # end
+config/database.yml: # SQLite. Versions 3.8.0 and up are supported.
+config/database.yml: #   gem install sqlite3
+config/database.yml: #
+config/database.yml: #   Ensure the SQLite 3 gem is defined in your Gemfile
+config/database.yml: #   gem "sqlite3"
+config/database.yml: #
+config/database.yml: # Warning: The database defined as "test" will be erased and
+config/database.yml: # re-generated from your development database when you run "rake".
+config/database.yml: # Do not set this db to the same as development or production.
+config/database.yml: # Store production database in the storage/ directory, which by default
+config/database.yml: # is the moneypouch-data volume that docker run and Compose mount.
+config/environment.rb: # Load the Rails application.
+config/environment.rb: # Initialize the Rails application.
+config/environments/development.rb: # Settings specified here will take precedence over those in config/application.rb.
+config/environments/development.rb: # Make code changes take effect immediately without server restart.
+config/environments/development.rb: # Do not eager load code on boot.
+config/environments/development.rb: # Show full error reports.
+config/environments/development.rb: # Enable server timing.
+config/environments/development.rb: # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
+config/environments/development.rb: # Run rails dev:cache to toggle Action Controller caching.
+config/environments/development.rb: # Change to :null_store to avoid any caching.
+config/environments/development.rb: # Print deprecation notices to the Rails logger.
+config/environments/development.rb: # Raise an error on page load if there are pending migrations.
+config/environments/development.rb: # Highlight code that triggered database queries in logs.
+config/environments/development.rb: # Append comments with runtime information tags to SQL queries in logs.
+config/environments/development.rb: # Highlight code that enqueued background job in logs.
+config/environments/development.rb: # Highlight code that triggered redirect in logs.
+config/environments/development.rb: # Suppress logger output for asset requests.
+config/environments/development.rb: # Raises error for missing translations.
+config/environments/development.rb: # config.i18n.raise_on_missing_translations = true
+config/environments/development.rb: # Annotate rendered view with file names.
+config/environments/development.rb: # Uncomment if you wish to allow Action Cable access from any origin.
+config/environments/development.rb: # config.action_cable.disable_request_forgery_protection = true
+config/environments/development.rb: # Raise error when a before_action's only/except options reference missing actions.
+config/environments/development.rb: # Apply autocorrection by RuboCop to files generated by `bin/rails generate`.
+config/environments/development.rb: # config.generators.apply_rubocop_autocorrect_after_generate!
+config/environments/production.rb: # Settings specified here will take precedence over those in config/application.rb.
+config/environments/production.rb: # Code is not reloaded between requests.
+config/environments/production.rb: # Eager load code on boot for better performance and memory savings (ignored by Rake tasks).
+config/environments/production.rb: # Full error reports are disabled.
+config/environments/production.rb: # Turn on fragment caching in view templates.
+config/environments/production.rb: # Cache assets for far-future expiry since they are all digest stamped.
+config/environments/production.rb: # Enable serving of images, stylesheets, and JavaScripts from an asset server.
+config/environments/production.rb: # config.asset_host = "http://assets.example.com"
+config/environments/production.rb: # Assume all access to the app is happening through a SSL-terminating reverse proxy.
+config/environments/production.rb: # config.assume_ssl = true
+config/environments/production.rb: # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
+config/environments/production.rb: # config.force_ssl = true
+config/environments/production.rb: # Skip http-to-https redirect for the default health check endpoint.
+config/environments/production.rb: # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+config/environments/production.rb: # Log to STDOUT with the current request id as a default log tag.
+config/environments/production.rb: # Change to "debug" to log everything (including potentially personally-identifiable information!).
+config/environments/production.rb: # Prevent health checks from clogging up the logs.
+config/environments/production.rb: # Don't log any deprecations.
+config/environments/production.rb: # Replace the default in-process memory cache store with a durable alternative.
+config/environments/production.rb: # Replace the default in-process and non-durable queuing backend for Active Job.
+config/environments/production.rb: # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
+config/environments/production.rb: # the I18n.default_locale when a translation cannot be found).
+config/environments/production.rb: # Do not dump schema after migrations.
+config/environments/production.rb: # Only use :id for inspections in production.
+config/environments/production.rb: # Enable DNS rebinding protection and other `Host` header attacks.
+config/environments/production.rb: # config.hosts = [
+config/environments/production.rb: #   "example.com",     # Allow requests from example.com
+config/environments/production.rb: #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
+config/environments/production.rb: # ]
+config/environments/production.rb: #
+config/environments/production.rb: # Skip DNS rebinding protection for the default health check endpoint.
+config/environments/production.rb: # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+config/environments/test.rb: # The test environment is used exclusively to run your application's
+config/environments/test.rb: # test suite. You never need to work with it otherwise. Remember that
+config/environments/test.rb: # your test database is "scratch space" for the test suite and is wiped
+config/environments/test.rb: # and recreated between test runs. Don't rely on the data there!
+config/environments/test.rb: # Settings specified here will take precedence over those in config/application.rb.
+config/environments/test.rb: # While tests run files are not watched, reloading is not necessary.
+config/environments/test.rb: # Eager loading loads your entire application. When running a single test locally,
+config/environments/test.rb: # this is usually not necessary, and can slow down your test suite. However, it's
+config/environments/test.rb: # recommended that you enable it in continuous integration systems to ensure eager
+config/environments/test.rb: # loading is working properly before deploying your code.
+config/environments/test.rb: # Configure public file server for tests with cache-control for performance.
+config/environments/test.rb: # Show full error reports.
+config/environments/test.rb: # Render exception templates for rescuable exceptions and raise for other exceptions.
+config/environments/test.rb: # Disable request forgery protection in test environment.
+config/environments/test.rb: # Print deprecation notices to the stderr.
+config/environments/test.rb: # Raises error for missing translations.
+config/environments/test.rb: # config.i18n.raise_on_missing_translations = true
+config/environments/test.rb: # Annotate rendered view with file names.
+config/environments/test.rb: # config.action_view.annotate_rendered_view_with_filenames = true
+config/environments/test.rb: # Raise error when a before_action's only/except options reference missing actions.
+config/importmap.rb: # Pin npm packages by running ./bin/importmap
+config/initializers/assets.rb: # Be sure to restart your server when you modify this file.
+config/initializers/assets.rb: # Version of your assets, change this if you want to expire all your assets.
+config/initializers/assets.rb: # Add additional assets to the asset load path.
+config/initializers/assets.rb: # Rails.application.config.assets.paths << Emoji.images_path
+config/initializers/filter_parameter_logging.rb: # Be sure to restart your server when you modify this file.
+config/initializers/filter_parameter_logging.rb: # Configure parameters to be partially matched (e.g. passw matches password) and filtered from the log file.
+config/initializers/filter_parameter_logging.rb: # Use this to limit dissemination of sensitive information.
+config/initializers/filter_parameter_logging.rb: # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
+config/initializers/inflections.rb: # Be sure to restart your server when you modify this file.
+config/initializers/inflections.rb: # Add new inflection rules using the following format. Inflections
+config/initializers/inflections.rb: # are locale specific, and you may define rules for as many different
+config/initializers/inflections.rb: # locales as you wish. All of these examples are active by default:
+config/initializers/inflections.rb: # ActiveSupport::Inflector.inflections(:en) do |inflect|
+config/initializers/inflections.rb: #   inflect.plural /^(ox)$/i, "\\1en"
+config/initializers/inflections.rb: #   inflect.singular /^(ox)en/i, "\\1"
+config/initializers/inflections.rb: #   inflect.irregular "person", "people"
+config/initializers/inflections.rb: #   inflect.uncountable %w( fish sheep )
+config/initializers/inflections.rb: # end
+config/initializers/inflections.rb: # These inflection rules are supported but not enabled by default:
+config/initializers/inflections.rb: # ActiveSupport::Inflector.inflections(:en) do |inflect|
+config/initializers/inflections.rb: #   inflect.acronym "RESTful"
+config/initializers/inflections.rb: # end
+config/puma.rb: # This configuration file will be evaluated by Puma. The top-level methods that
+config/puma.rb: # are invoked here are part of Puma's configuration DSL. For more information
+config/puma.rb: # about methods provided by the DSL, see https://puma.io/puma/Puma/DSL.html.
+config/puma.rb: #
+config/puma.rb: # Puma starts a configurable number of processes (workers) and each process
+config/puma.rb: # serves each request in a thread from an internal thread pool.
+config/puma.rb: #
+config/puma.rb: # You can control the number of workers using ENV["WEB_CONCURRENCY"]. You
+config/puma.rb: # should only set this value when you want to run 2 or more workers. The
+config/puma.rb: # default is already 1. You can set it to `auto` to automatically start a worker
+config/puma.rb: # for each available processor.
+config/puma.rb: #
+config/puma.rb: # The ideal number of threads per worker depends both on how much time the
+config/puma.rb: # application spends waiting for IO operations and on how much you wish to
+config/puma.rb: # prioritize throughput over latency.
+config/puma.rb: #
+config/puma.rb: # As a rule of thumb, increasing the number of threads will increase how much
+config/puma.rb: # traffic a given process can handle (throughput), but due to CRuby's
+config/puma.rb: # Global VM Lock (GVL) it has diminishing returns and will degrade the
+config/puma.rb: # response time (latency) of the application.
+config/puma.rb: #
+config/puma.rb: # The default is set to 3 threads as it's deemed a decent compromise between
+config/puma.rb: # throughput and latency for the average Rails application.
+config/puma.rb: #
+config/puma.rb: # Any libraries that use a connection pool or another resource pool should
+config/puma.rb: # be configured to provide at least as many connections as the number of
+config/puma.rb: # threads. This includes Active Record's `pool` parameter in `database.yml`.
+config/puma.rb: # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
+config/puma.rb: # Allow puma to be restarted by `bin/rails restart` command.
+config/puma.rb: # Run the Solid Queue supervisor inside of Puma for single-server deployments.
+config/puma.rb: # Specify the PID file. Defaults to tmp/pids/server.pid in development.
+config/puma.rb: # In other environments, only set the PID file if requested.
+config/recurring.yml: # examples:
+config/recurring.yml: #   periodic_cleanup:
+config/recurring.yml: #     class: CleanSoftDeletedRecordsJob
+config/recurring.yml: #     queue: background
+config/recurring.yml: #     args: [ 1000, { batch_size: 500 } ]
+config/recurring.yml: #     schedule: every hour
+config/recurring.yml: #   periodic_cleanup_with_command:
+config/recurring.yml: #     command: "SoftDeletedRecord.due.delete_all"
+config/recurring.yml: #     priority: 2
+config/recurring.yml: #     schedule: at 5am every day
+db/seeds.rb: # This file should ensure the existence of records required to run the application in every environment (production,
+db/seeds.rb: # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
+db/seeds.rb: # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+db/seeds.rb: #
+db/seeds.rb: # Example:
+db/seeds.rb: #
+db/seeds.rb: #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
+db/seeds.rb: #     MovieGenre.find_or_create_by!(name: genre_name)
+db/seeds.rb: #   end
+test/test_helper.rb: # Run tests in parallel with specified workers
+test/test_helper.rb: # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
+test/test_helper.rb: # Add more helper methods to be used by all tests here...
