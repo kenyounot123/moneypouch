@@ -38,6 +38,7 @@ class Simplefin::SyncsControllerTest < ActionDispatch::IntegrationTest
       post simplefin_sync_url
     end
     get settings_url
-    assert_select "button", text: "Sync now", count: 0
+    assert_select "button[disabled]", text: "Sync now"
+    assert_select "form[action=?]", simplefin_sync_path, count: 0
   end
 end

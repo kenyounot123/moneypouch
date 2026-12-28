@@ -86,6 +86,28 @@ class SyncControlTest < ActionDispatch::IntegrationTest
     assert_status "That's 20 syncs in a day. You can sync again at 3:40 PM"
   end
 
+  test "Settings says why Sync now is held back after 20 syncs in a day" do
+    access = connected
+    access.syncs.destroy_all
+    20.times { access.syncs.create!(finished_at: Time.current) }
+    travel 1.hour
+
+    get settings_url
+
+    assert_select "#bank_sync [data-field=sync-status]", text: "That's 20 syncs in a day. You can sync again tomorrow at 11:00 AM"
+    assert_select "#bank_sync button[disabled]", text: "Sync now"
+    assert_select "form[action=?]", simplefin_sync_path, count: 0
+  end
+
+  test "Settings keeps quiet about the limit while syncs are left" do
+    connected
+
+    get settings_url
+
+    assert_select "[data-field=sync-status]", count: 0
+    assert_select "#bank_sync form[action=?] button", simplefin_sync_path, text: "Sync now"
+  end
+
   test "a sync SimpleFIN did not answer says so with the last one that worked" do
     access = connected
     travel 14.hours

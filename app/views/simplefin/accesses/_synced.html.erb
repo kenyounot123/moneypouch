@@ -1,3 +1,5 @@
+<% syncing = access.syncing? %>
+<% limited = !access.revoked? && !syncing && !access.syncable? %>
 <section class="flex flex-col gap-1">
   <%= render layout: "simplefin/accesses/header" do %>
     <% synced_at = access.last_synced_at %>
@@ -10,13 +12,19 @@
         <% if synced_at %>
           <p class="text-sm text-tertiary"><%= synced_ago synced_at %></p>
         <% end %>
-        <% if access.syncing? %>
+        <% if syncing %>
           <button type="button" disabled class="header-button flex items-center gap-1.5"><%= icon_tag "sync", class: "size-3.5 animate-spin" %>Syncing…</button>
-        <% elsif access.syncable? %>
+        <% elsif limited %>
+          <button type="button" disabled class="header-button flex items-center gap-1.5"><%= icon_tag "sync", class: "size-3.5" %>Sync now</button>
+        <% else %>
           <%= button_to safe_join([ icon_tag("sync", class: "size-3.5"), "Sync now" ]), simplefin_sync_path, form: { data: { turbo_frame: "_top" } }, class: "header-button flex items-center gap-1.5" %>
         <% end %>
       </div>
     <% end %>
+  <% end %>
+
+  <% if limited %>
+    <%= render "simplefin/accesses/sync_status", access:, state: :limited, class: "pt-2" %>
   <% end %>
 
   <ul class="flex flex-col">
