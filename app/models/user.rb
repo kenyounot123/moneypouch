@@ -205,10 +205,8 @@ class User < ApplicationRecord
     end
 
     def remember_once(name, categorization)
-      transaction do
-        rule = rules.find_or_initialize_by(name_key: name.key)
-        rule.update!(name: name.to_s, categorization:)
-        rule.apply_to_uncategorized
-      end
+      rule = rules.find_or_initialize_by(name_key: name.key)
+      rule.assign_attributes(name: name.to_s, categorization:)
+      rule.save_and_apply
     end
 end

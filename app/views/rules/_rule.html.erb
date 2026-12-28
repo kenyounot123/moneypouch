@@ -1,0 +1,18 @@
+<li id="<%= dom_id rule %>" class="rule-columns min-h-12 border-b border-secondary px-2 py-3 <%= "bg-highlight/14" if rule_just_made?(rule) %>" <% if rule_just_made?(rule) %>data-just-made<% end %>>
+  <span class="min-w-0 font-medium break-words @max-2xl:col-span-full">“<%= rule.name %>”</span>
+  <%= icon_tag "arrow-right", class: "size-3.5 text-tertiary" %>
+  <span class="flex min-w-0 @max-2xl:col-span-2" data-category-picker-target="category">
+    <button type="button" class="category-field w-35 max-w-full cursor-pointer gap-1.5 text-primary" aria-label="<%= rule_category_button_label rule %>"
+      data-action="category-picker#open" data-category-picker-url-param="<%= rule_path(rule) %>"
+      data-category-picker-category-param="<%= category_field_value(rule) %>"
+      data-category-picker-money-in-param="<%= rule.money_in? %>">
+      <% if rule.transfer? %>
+        <%= icon_tag "transfer", class: "size-3 shrink-0 text-tertiary" %>
+      <% end %>
+      <span class="truncate"><%= category_field_value(rule) %></span>
+    </button>
+  </span>
+  <span class="text-sm text-tertiary @max-2xl:col-span-2"><%= rule_count_label rows %></span>
+  <%= button_to "Forget", rule_path(rule), method: :delete, class: "header-button", aria: { label: "Forget the rule for #{rule.name}" },
+    form: { class: "justify-self-end", data: { turbo_confirm: forget_rule_question(rule) } } %>
+</li>

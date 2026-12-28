@@ -9,7 +9,7 @@ class HelpHelperTest < ActionView::TestCase
 
   test "maps each controller to the page that explains it" do
     {
-      "welcome" => "overview", "transactions" => "transactions", "categories" => "categories", "trends" => "trends",
+      "welcome" => "overview", "transactions" => "transactions", "categories" => "categories", "rules" => "rules", "trends" => "trends",
       "imports" => "import", "imports/columns" => "import", "imports/categories" => "import",
       "simplefin/reviews" => "review", "settings" => "settings", "simplefin/accesses" => "settings"
     }.each do |controller_path, page|

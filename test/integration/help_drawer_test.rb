@@ -36,6 +36,11 @@ class HelpDrawerTest < ActionDispatch::IntegrationTest
 
     get new_import_url
     assert_select "aside#help-aside details summary", text: "Import a file"
+
+    get rules_url
+    assert_select "aside#help-aside dl dd", text: "Counts as neither spending nor income."
+    assert_select "aside#help-aside details summary", text: "Use the same category every time"
+    assert_select "aside#help-aside details summary", text: "Change or forget a rule"
   end
 
   test "a phone gets the same help as a sheet" do

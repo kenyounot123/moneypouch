@@ -3,6 +3,7 @@ module HelpHelper
     "welcome" => "overview",
     "transactions" => "transactions",
     "categories" => "categories",
+    "rules" => "rules",
     "trends" => "trends",
     "imports" => "import",
     "imports/columns" => "import",
