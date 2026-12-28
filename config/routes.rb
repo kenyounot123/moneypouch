@@ -32,7 +32,7 @@ Rails.application.routes.draw do
     resource :history, only: :create, module: :bank_accounts
     resource :replacement, only: :create, module: :bank_accounts
   end
-  resources :rules, only: :destroy
+  resources :rules, only: %i[ index update destroy ]
   resources :categories, only: %i[ index show update destroy ] do
     resource :merge, only: :create, module: :categories
     resource :exclusion, only: %i[ create destroy ], module: :categories

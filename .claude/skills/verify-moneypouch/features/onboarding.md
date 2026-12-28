@@ -4,7 +4,7 @@
 
 - Create account at `/account/new`: username and password, `Create account ↵`. A taken or blank username re-renders the form with the error in `#alert` and the typed username kept.
 - Every new user starts with one category, the built-in `Income` (`income: true`).
-- On success the new user is signed in and lands on `/first_transaction`: the heading "What did you last spend on?" over `Type it on one line. A name and an amount are enough.`, the composer, and under it `Already have a history?` with `Import a file` (`/imports/new`) and `Connect a bank` (`/simplefin/access/new`), a divider, and `Skip for now` (to `/`). The three history links are left out in the demo. They stack on phones.
+- On success the new user is signed in and lands on `/first_transaction`: the heading "What did you last spend on?" over `Type it on one line. A name and an amount are enough.`, the composer, and under it `Already have a history?` with `Import a file` (`/imports/new`) and `Connect a bank` (`/simplefin/access/new`), a divider, and `Skip for now` (to `/`). The question and its two links are left out in the demo. They stack on phones.
 - The composer's preview under the field is four rows on this page, `div[data-reading=name|amount|date|category]`, each with a label, what was read, a hint, and a `.icon--check` on Name and Amount once read. Name reads the name in medium weight or `Required`, hint `The place or the thing`. Amount reads `$11.25` in `text-amount`, `+$2,400.00` in `text-success` for money in, or `Required`, hint `For money in, start with a plus:` and `+2400`. Date reads `Today`, `Yesterday` or `Sep 24`, in `text-date` once typed, hint `For another day, add` `yesterday` `or` `sep 26`. Category reads the name in `text-category` or `None yet`, hint `Add` `#food` `once. The same name gets it next time.` Below `sm` each hint sits under its value. After a 422 the message shows under the rows, in the same red with `animate-shake`. Inside `dialog#palette` the same partial shows the status line and the format line instead, see [voucher.md](voucher.md). The switch is CSS only, `in-[dialog]:`, so `GET /voucher` and the 422 stream render both.
 - Adding a transaction there lands on the Overview with the row marked and the Undo toast. Skip for now lands on the Overview with no toast.
 - `/first_transaction` redirects to `/` once the user has a kept transaction.
@@ -22,7 +22,7 @@ A fresh server: open `/`, which goes to `/session/new`, which goes to `/account/
 - `mp.mjs type '#user_username' name --port N`, `mp.mjs type '#user_password' secret --port N`, `mp.mjs key Enter --port N`. The URL is then `/first_transaction`.
 - `mp.mjs type '[aria-label="Add"]' 'tea 3' --port N`, `mp.mjs key Enter --port N`, `mp.mjs wait '[id^=toast_transaction]' --port N` prints the toast text on the Overview.
 - Duplicate username: `mp.mjs text '#alert' --port N` prints `Username has already been taken`.
-- Clean up with `bin/rails runner`, since `query` is read-only. `User` has no `dependent:` on transactions, so delete them first, discarded ones included: `bin/rails runner 'u = User.find_by!(username: "name"); Transaction.unscoped.where(user_id: u.id).delete_all; u.destroy!'`.
+- Clean up with `bin/rails runner`, since `query` is read-only. `destroy!` takes the user's transactions with it, discarded ones included: `bin/rails runner 'User.find_by!(username: "name").destroy!'`.
 
 ## Gotchas
 

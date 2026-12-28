@@ -5,7 +5,7 @@ class Release < Data.define(:version, :date, :sections)
 
   HEADING = /\A## \[?(?<version>\d+(?:\.\d+)*)\]?(?:\(\S+\))?(?: \((?<date>\d{4}-\d{2}-\d{2})\))?\s*\z/
   SCOPE = /\A\*\*[^*]+:\*\* /
-  LINKS = /(?:\s*\(\[[^\]]+\]\([^)]+\)\))+\z/
+  LINKS = /(?:\s*\(\[[^\]]+\]\([^)]+\)\))+(?:, closes(?: \[[^\]]+\]\([^)]+\))+)?\z/
 
   class << self
     def current_version

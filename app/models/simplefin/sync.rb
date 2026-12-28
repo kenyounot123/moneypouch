@@ -1,5 +1,6 @@
 class Simplefin::Sync < ApplicationRecord
   STALE_AFTER = 15.minutes
+  UNANSWERED_FAILURES = %w[ unavailable abandoned ].freeze
 
   belongs_to :access
   has_many :bank_transactions, foreign_key: :simplefin_sync_id, inverse_of: :simplefin_sync, dependent: :destroy
@@ -46,6 +47,10 @@ class Simplefin::Sync < ApplicationRecord
 
   def lapsed?
     failure == "lapsed"
+  end
+
+  def unanswered?
+    UNANSWERED_FAILURES.include?(failure)
   end
 
   private

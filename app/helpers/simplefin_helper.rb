@@ -4,8 +4,8 @@ module SimplefinHelper
 
   REVIEW_LIST_TITLES = { "duplicates" => "Possible duplicates", "needing_category" => "Need a category", "categorized" => "Categorized for you", "transfers" => "Transfers" }
 
-  def link_to_simplefin(label, url = SIMPLEFIN_URL)
-    link_to url, target: "_blank", rel: "noopener", class: "outline-button" do
+  def link_to_simplefin(label, url = SIMPLEFIN_URL, **options)
+    link_to url, **options, target: "_blank", rel: "noopener", class: class_names("outline-button", options[:class]) do
       safe_join [ label, icon_tag("external", class: "size-3 text-secondary") ]
     end
   end
@@ -28,6 +28,18 @@ module SimplefinHelper
     end
   end
 
+  def sync_status(access, state)
+    case state
+    when :pending then "Connected. Pick the accounts you spend from."
+    when :revoked then "SimpleFIN stopped sharing your banks"
+    when :syncing then last_synced_status(access)
+    when :lapsed then "Your SimpleFIN subscription ended"
+    when :limited then "That's #{Simplefin::Access::SYNCS_PER_DAY} syncs in a day. You can sync again #{sync_again_time access.next_sync_at}"
+    when :unanswered then unanswered_status(access)
+    when :synced then synced_status(access)
+    end
+  end
+
   def review_list_empty(list)
     case list
     when "duplicates" then "No possible duplicates."
@@ -45,8 +57,9 @@ module SimplefinHelper
     [ answer, duplicate.typed.name, short_date(duplicate.typed.occurred_on), money_flow(duplicate.typed.amount_in_cents) ].join(", ")
   end
 
-  def replacement_choice_label(bank_account)
-    [ bank_account.name, (money(bank_account.balance_in_cents) if bank_account.balance_in_cents) ].compact.join(" · ")
+  def replacement_choice_label(choice, missing:)
+    bank = choice.institution unless missing.same_bank?(choice)
+    [ choice.name, bank, (money(choice.balance_in_cents) if choice.balance_in_cents) ].compact.join(" · ")
   end
 
   def rule_just_made?(rule)
@@ -64,4 +77,45 @@ module SimplefinHelper
       "#{count} need a category"
     end
   end
+
+  private
+    def last_synced_status(access)
+      synced_at = access.last_synced_at
+
+      if synced_at
+        synced_ago synced_at
+      end
+    end
+
+    def synced_status(access)
+      synced_at = access.last_synced_at
+
+      if synced_at.nil?
+        nil
+      elsif synced_at > 1.hour.ago
+        "#{synced_ago synced_at}, #{sync_result access.new_transactions_count}"
+      else
+        synced_ago synced_at
+      end
+    end
+
+    def sync_result(count)
+      if count.zero?
+        "nothing new"
+      else
+        "#{number_with_delimiter count} new"
+      end
+    end
+
+    def unanswered_status(access)
+      synced_at = access.last_synced_at
+
+      [ "SimpleFIN didn't answer.", ("Last #{synced_ago(synced_at).downcase_first}" if synced_at) ].compact.join(" ")
+    end
+
+    def sync_again_time(time)
+      day = "tomorrow " unless time.to_date == Date.current
+
+      "#{day}at #{time.strftime("%-l:%M %p")}"
+    end
 end

@@ -61,6 +61,15 @@ class RuleTest < ActiveSupport::TestCase
     assert_empty rules
   end
 
+  test "a rule needs a category or a transfer" do
+    rule = @user.rules.new(name: "Grocery store", name_key: "grocery store")
+
+    assert_not rule.valid?
+    assert_equal [ "A rule needs a category or Transfer. To stop using it, choose Forget." ], rule.errors.full_messages
+    rule.transfer = true
+    assert_predicate rule, :valid?
+  end
+
   test "a row offers a rule until the user remembers that pick for its name" do
     grocery = added_by_bank("Demo Savings", -13_550)
     assert_not grocery.offers_rule?

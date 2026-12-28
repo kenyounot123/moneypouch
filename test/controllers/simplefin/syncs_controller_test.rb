@@ -15,6 +15,14 @@ class Simplefin::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "Sync now comes back to the page it was pressed on, filters and all" do
+    ledger = transactions_url(month: "2026-09", q: "#food", sort: "amount", direction: "asc")
+
+    post simplefin_sync_url, headers: { "HTTP_REFERER" => ledger }
+
+    assert_redirected_to ledger
+  end
+
   test "settings says it is syncing while a sync runs" do
     @access.sync_later
 
@@ -30,6 +38,7 @@ class Simplefin::SyncsControllerTest < ActionDispatch::IntegrationTest
       post simplefin_sync_url
     end
     get settings_url
-    assert_select "button", text: "Sync now", count: 0
+    assert_select "button[disabled]", text: "Sync now"
+    assert_select "form[action=?]", simplefin_sync_path, count: 0
   end
 end

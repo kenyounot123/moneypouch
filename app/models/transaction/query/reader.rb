@@ -21,6 +21,8 @@ class Transaction::Query::Reader
     "7d" => [ "Last 7 days", ->(today) { (today - 6)..today } ],
     "30d" => [ "Last 30 days", ->(today) { (today - 29)..today } ],
     "90d" => [ "Last 90 days", ->(today) { (today - 89)..today } ],
+    "3m" => [ "Last 3 months", ->(today) { (today.beginning_of_month << 2)..today.end_of_month } ],
+    "12m" => [ "Last 12 months", ->(today) { (today.beginning_of_month << 11)..today.end_of_month } ],
     "year" => [ "This year", ->(today) { today.beginning_of_year..today } ]
   }
   MONTH_NAMES = Date::MONTHNAMES.compact.map(&:downcase)

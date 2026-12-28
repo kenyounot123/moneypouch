@@ -9,7 +9,7 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
   test "lists spending and income categories with their totals over the last 3 months" do
     users(:one).transactions.create!(name: "Tacos", amount_in_cents: -900, occurred_on: "2026-08-12", category: categories(:food))
 
-    get categories_url
+    get categories_url(months: 3)
 
     assert_response :success
     assert_select "aside a[aria-current=page]", text: "Categories", count: 1
@@ -17,7 +17,7 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-label=Spent] [data-field=section-total]", text: "$14.50"
     assert_select "section[aria-label=Income] [data-field=section-total]", text: "$2,000.00"
     assert_select "li#category_#{categories(:food).id}" do
-      assert_select "a[href='#{category_path(categories(:food), months: 3)}']", text: "Food"
+      assert_select "a[href=?]", transactions_path(q: "#food @3m"), text: "Food"
       assert_select "[data-field=total]", text: "$14.50"
       assert_select "button[aria-label='Manage Food']"
       assert_select "input[name='category[name]'][value=Food]"
@@ -26,7 +26,8 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "li#category_#{categories(:income).id}" do
       assert_select "[data-field=total]", text: "$2,000.00"
-      assert_select "button[aria-label='Manage Income']", count: 0
+      assert_select "button[aria-label='Manage Income']"
+      assert_select "input[name='category[name]']", count: 0
     end
     assert_select "li#category_#{categories(:income_two).id}", count: 0
     assert_select "li", text: /transaction/, count: 0
@@ -63,7 +64,7 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     users(:one).transactions.create!(name: "Tacos", amount_in_cents: -900, occurred_on: "2026-08-12", category: categories(:food))
     users(:one).transactions.create!(name: "Refund", amount_in_cents: 200, occurred_on: "2026-10-03", category: categories(:food))
 
-    get category_url(categories(:food))
+    get category_url(categories(:food), months: 3)
 
     assert_response :success
     assert_select "aside a[aria-current=page]", text: "Categories", count: 1
@@ -87,7 +88,7 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     trip = users(:one).categories.create!(name: "Trip")
     users(:one).transactions.create!(name: "Flight", amount_in_cents: -40_000, occurred_on: "2026-07-07", category: trip)
 
-    get category_url(trip)
+    get category_url(trip, months: 3)
 
     assert_select "[data-field=total]", text: "—"
     assert_select "[data-field=empty]", text: /No transactions in the last 3 months. The last one was on Jul 7./
@@ -100,6 +101,146 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Income in October"
     assert_select "[data-field=total]", text: "$2,000.00"
     assert_select "button[aria-label='Manage Income']", count: 0
+  end
+
+  test "opens on the present month, on the list and on a category's page" do
+    get categories_url
+
+    assert_select "nav[aria-label=Period] a[aria-current=true]", text: "October"
+    assert_select "li#category_#{categories(:food).id} a[href=?]", transactions_path(q: "#food @2026-10"), text: "Food"
+
+    get category_url(categories(:food))
+
+    assert_select "p", text: "Spent in October"
+  end
+
+  test "Usually is the middle of the six months before the month shown, blank until two of them had spending" do
+    food = categories(:food)
+    spend "2026-09-05", 3_000, food
+    spend "2026-10-05", 99_000, food
+
+    get categories_url
+
+    assert_select "[aria-hidden=true] span", text: "Usually"
+    assert_select "li#category_#{food.id} [data-field=usual]", text: ""
+
+    [ [ "2026-04", 1_000 ], [ "2026-05", 2_000 ], [ "2026-06", 4_000 ], [ "2026-07", 5_000 ], [ "2026-08", 6_000 ] ].each do |month, cents|
+      spend "#{month}-05", cents, food
+    end
+    spend "2026-03-05", 90_000, food
+
+    get categories_url
+
+    assert_select "li#category_#{food.id} [data-field=usual]", text: "$35.00"
+  end
+
+  test "Usually for an earlier month looks at the six months before that one, however far back" do
+    food = categories(:food)
+    spend "2025-01-05", 2_000, food
+    spend "2025-02-05", 4_000, food
+    spend "2025-03-05", 6_000, food
+    spend "2025-04-05", 8_000, food
+
+    get categories_url(month: "2025-05")
+
+    assert_select "li#category_#{food.id} [data-field=usual]", text: "$30.00"
+
+    spend "2024-12-05", 8_000, food
+    spend "2024-11-05", 8_000, food
+
+    get categories_url(month: "2025-05")
+
+    assert_select "li#category_#{food.id} [data-field=usual]", text: "$70.00"
+  end
+
+  test "Usually shows only for a single month" do
+    get categories_url(months: 3)
+
+    assert_select "[data-field=usual]", count: 0
+    assert_select "[aria-hidden=true] span", text: "Usually", count: 0
+    assert_select "[data-usually]", count: 0
+  end
+
+  test "Uncategorized money is a row in Spent and Income, so Spent matches the Overview's month" do
+    spend "2026-10-04", 2_000
+    spend "2026-10-05", -3_000
+
+    get root_url
+    overview_total = css_select("turbo-frame#spending p.text-display").text
+
+    get categories_url
+
+    assert_equal "$25.50", overview_total
+    assert_select "section[aria-label=Spent] [data-field=section-total]", text: overview_total
+    assert_select "section[aria-label=Spent] li#category_uncategorized_spent" do
+      assert_select "a[href=?]", transactions_path(q: "? - @2026-10"), text: "Uncategorized"
+      assert_select "[role=img][aria-label='Needs a category']"
+      assert_select "[data-field=total]", text: "$20.00"
+      assert_select "[data-field=share]", text: "78%"
+      assert_select "button", count: 0
+    end
+    assert_select "section[aria-label=Income] [data-field=section-total]", text: "$2,030.00"
+    assert_select "section[aria-label=Income] li#category_uncategorized_income" do
+      assert_select "a[href=?]", transactions_path(q: "? + @2026-10"), text: "Uncategorized"
+      assert_select "[data-field=total]", text: "$30.00"
+    end
+  end
+
+  test "Uncategorized stays while the year's bars have it, and leaves without any" do
+    get categories_url
+
+    assert_select "[id^=category_uncategorized]", count: 0
+
+    spend "2026-02-04", 2_000
+
+    get categories_url
+
+    assert_select "li#category_uncategorized_spent [data-field=total]", text: "—"
+    assert_select "li#category_uncategorized_income", count: 0
+
+    get categories_url(month: "2024-02")
+
+    assert_select "li#category_uncategorized_spent [data-field=total]", text: "—"
+  end
+
+  test "a row opens Transactions on the same rows and total, for one month and for several" do
+    spend "2026-08-12", 900, categories(:food)
+    spend "2025-11-12", 100, categories(:food)
+
+    { 1 => [ "#food @2026-10", "$5.50" ], 3 => [ "#food @3m", "$14.50" ], 12 => [ "#food @12m", "$15.50" ] }.each do |months, (query, total)|
+      get categories_url(months:)
+      assert_select "li#category_#{categories(:food).id} a[href=?]", transactions_path(q: query)
+      assert_select "li#category_#{categories(:food).id} [data-field=total]", text: total
+
+      get transactions_url(q: query)
+      assert_select "[data-field=spent]", text: total
+    end
+
+    get categories_url(month: "2026-08")
+    assert_select "li#category_#{categories(:food).id} a[href=?]", transactions_path(q: "#food @2026-08")
+  end
+
+  test "a row whose name a search cannot single out opens its category page" do
+    spaced = users(:one).categories.create!(name: "Fo od")
+    emoji = users(:one).categories.create!(name: "🎉")
+
+    get categories_url
+
+    assert_select "li#category_#{spaced.id} a[href=?]", transactions_path(q: "#food @2026-10"), text: "Fo od"
+    assert_select "li#category_#{categories(:food).id} a[href=?]", category_path(categories(:food), months: 1), text: "Food"
+    assert_select "li#category_#{emoji.id} a[href=?]", category_path(emoji, months: 1), text: "🎉"
+  end
+
+  test "a row's menu starts with Open category, and Income's holds only that" do
+    get categories_url(months: 3)
+
+    assert_select "li#category_#{categories(:food).id} [popover] > :first-child[href=?]", category_path(categories(:food), months: 3), text: "Open category"
+    assert_select "li#category_#{categories(:income).id} [popover] a[href=?]", category_path(categories(:income), months: 3), text: "Open category"
+    assert_select "li#category_#{categories(:income).id} [popover] > *", 1
+
+    get category_url(categories(:food))
+
+    assert_select "a", text: "Open category", count: 0
   end
 
   test "renames a category and goes back to the page it was renamed on" do
@@ -199,4 +340,9 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Food", categories(:food).reload.name
   end
+
+  private
+    def spend(occurred_on, cents, category = nil)
+      users(:one).transactions.create!(name: "Row #{occurred_on}", amount_in_cents: -cents, occurred_on:, category:)
+    end
 end

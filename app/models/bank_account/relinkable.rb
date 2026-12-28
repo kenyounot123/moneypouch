@@ -5,6 +5,7 @@ module BankAccount::Relinkable
     scope :reported, -> { where(missing_since: nil) }
     scope :missing, -> { synced.where.not(missing_since: nil) }
     scope :undecided, -> { pending.or(missing) }
+    scope :first_sent_after, ->(time) { where("bank_accounts.created_at > ?", time) }
 
     has_many :former_ids, class_name: "BankAccount::FormerId", dependent: :delete_all
   end
@@ -45,7 +46,7 @@ module BankAccount::Relinkable
 
   def replacement
     if missing? && namesakes.missing.one?
-      candidates = namesakes.reported.where("created_at > ?", reported_at).limit(2).to_a
+      candidates = namesakes.reported.first_sent_after(reported_at).limit(2).to_a
 
       if candidates.one?
         candidates.first
@@ -55,11 +56,14 @@ module BankAccount::Relinkable
 
   def replacement_choices
     if missing?
-      from_bank = simplefin_access.bank_accounts.reported.where(institution:)
-      from_bank.pending.or(from_bank.skipped.where("bank_accounts.created_at > ?", reported_at)).order(Arel.sql("bank_accounts.status = 'skipped'"), :id)
+      possible_replacements.order(Arel.sql("bank_accounts.status = 'skipped'"), :id)
     else
       BankAccount.none
     end
+  end
+
+  def same_bank?(other)
+    institution == other.institution
   end
 
   def replacement_for(id)
@@ -132,6 +136,17 @@ module BankAccount::Relinkable
       mine = bank_transactions.where(external_id: others.select(:external_id)).index_by(&:external_id)
 
       others.select { |other| mine.key?(other.external_id) }.map { |other| [ mine[other.external_id], other ] }
+    end
+
+    def possible_replacements
+      reported = simplefin_access.bank_accounts.reported
+      from_bank = reported.where(institution:)
+
+      if from_bank.exists?
+        from_bank.pending.or(from_bank.skipped.first_sent_after(reported_at))
+      else
+        reported.not_syncing.first_sent_after(reported_at)
+      end
     end
 
     def namesakes

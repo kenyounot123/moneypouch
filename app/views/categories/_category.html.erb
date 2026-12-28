@@ -2,16 +2,19 @@
 <% total = usage.total(category) %>
 <% months = usage.months(category) %>
 <% peak = months.values.max %>
-<li id="<%= dom_id category %>" class="category-columns relative min-h-12 rounded-sm border-b border-secondary px-2 py-2 hover:bg-level-1">
-  <p class="flex min-w-0 items-baseline gap-2.5">
-    <%= link_to category.name, category_path(category, span_params(usage.span)), class: class_names("truncate text-md font-medium after:absolute after:inset-0", "text-tertiary": !active || category.excluded?) %>
+<li id="<%= dom_id category %>" class="category-columns relative min-h-12 rounded-sm border-b border-secondary px-2 py-2 hover:bg-level-1" <% if usage.span.one_month? %>data-usually<% end %>>
+  <div class="flex min-w-0 items-baseline gap-2.5">
+    <%= link_to category.name, category_row_path(category, usage.span, categories), class: class_names("truncate text-md font-medium after:absolute after:inset-0", "text-tertiary": !active || category.excluded?) %>
+    <% if category.needs_category? %>
+      <div class="shrink-0 self-center"><%= row_marker "Needs a category" %></div>
+    <% end %>
     <% if category.excluded? %>
       <%= excluded_tag %>
     <% end %>
     <% if category.default_income? %>
       <span class="text-xs text-tertiary" title="Money in with no other category lands in <%= category.name %>, so it keeps its name">Default</span>
     <% end %>
-  </p>
+  </div>
 
   <div class="<%= class_names "grid h-5 grid-cols-12 items-end gap-0.5 @max-2xl:hidden", "opacity-50": category.excluded? %>" aria-hidden="true">
     <% months.each do |month, cents| %>
@@ -29,11 +32,16 @@
     <span class="w-8 shrink-0 text-right font-amount text-xs text-tertiary" data-field="share"><%= share_of total, section_total if shared %></span>
   </div>
 
+  <% if usage.span.one_month? %>
+    <% usual = usage.usual(category) %>
+    <p class="text-right font-amount text-tertiary @max-2xl:hidden" data-field="usual"><%= money usual if usual&.positive? %></p>
+  <% end %>
+
   <p class="text-right font-amount <%= "text-tertiary" if !active || category.excluded? %>" data-field="total"><%= active ? money(total) : "—" %></p>
 
-  <% if category.default_income? %>
-    <span></span>
+  <% if category.has_page? %>
+    <%= render "categories/manage", category:, categories:, usage:, anchor: "--#{dom_id category}", open_path: category_path(category, span_params(usage.span)) %>
   <% else %>
-    <%= render "categories/manage", category:, categories:, usage:, anchor: "--#{dom_id category}" %>
+    <span class="size-8 pointer-coarse:size-10"></span>
   <% end %>
 </li>

@@ -15,7 +15,19 @@ class Category::Usage
   end
 
   def total(category)
-    signed(category, totals.fetch(category.id, 0))
+    signed(category, span.months.sum { |month| monthly_total(category, month) })
+  end
+
+  def usual(category)
+    if span.one_month?
+      Trends.usual(months_before.map { |month| signed(category, monthly_total(category, month)) })
+    end
+  end
+
+  def uncategorized
+    [ Category::Uncategorized.spent, Category::Uncategorized.income ].select do |row|
+      active?(row) || months(row).values.any?(&:positive?)
+    end
   end
 
   def section_total(categories)
@@ -43,7 +55,7 @@ class Category::Usage
   end
 
   def months(category)
-    span.year.months.index_with { |month| signed(category, monthly_totals.fetch([ category.id, month.first_day ], 0)) }
+    span.year.months.index_with { |month| signed(category, monthly_total(category, month)) }
   end
 
   def monthly_average(category)
@@ -71,25 +83,38 @@ class Category::Usage
       @user.transactions.individually_counted.categorized.occurred_in(span.range)
     end
 
-    def totals
-      @totals ||= counted_in_span.group(:category_id).sum(:amount_in_cents)
-    end
-
     def refunds
       @refunds ||= counted_in_span.money_in.group(:category_id).sum(:amount_in_cents)
     end
 
     def active_ids
       @active_ids ||= @user.transactions.categorized.occurred_in(span.range).distinct.pluck(:category_id).to_set
+        .merge(counted.filter_map { |id, on, _| id if span.range.cover?(on) })
     end
 
     def last_dates
       @last_dates ||= @user.transactions.categorized.group(:category_id).maximum(:occurred_on)
     end
 
+    def monthly_total(category, month)
+      monthly_totals.fetch([ category.id, month.first_day ], 0)
+    end
+
     def monthly_totals
-      @monthly_totals ||= @user.transactions.individually_counted.categorized.occurred_in(span.year.range)
+      @monthly_totals ||= counted.each_with_object(Hash.new(0)) { |(id, on, cents), totals| totals[[ id, on.beginning_of_month ]] += cents }
+    end
+
+    def counted
+      @counted ||= @user.transactions.individually_counted.occurred_in(read_range)
         .pluck(:category_id, :occurred_on, :amount_in_cents)
-        .each_with_object(Hash.new(0)) { |(category_id, on, cents), totals| totals[[ category_id, on.beginning_of_month ]] += cents }
+        .map { |category_id, on, cents| [ category_id || Category::Uncategorized.id_for(cents), on, cents ] }
+    end
+
+    def read_range
+      [ span.year.range.begin, months_before.first.first_day ].min..span.year.range.end
+    end
+
+    def months_before
+      @months_before ||= Category::Span.new(last: span.last.previous, length: Trends::USUAL_MONTHS).months
     end
 end

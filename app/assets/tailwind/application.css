@@ -245,6 +245,16 @@
 
 @utility category-columns {
   @apply grid grid-cols-[minmax(0,1fr)_6.5rem_2rem] items-center gap-x-4 @2xl:grid-cols-[minmax(8rem,1fr)_minmax(7.5rem,1.6fr)_minmax(8.5rem,1fr)_6.5rem_2rem];
+
+  &[data-usually] {
+    @variant @2xl {
+      grid-template-columns: minmax(6rem, 1fr) minmax(6rem, 1.6fr) minmax(7rem, 1fr) 6.5rem 6.5rem 2rem;
+    }
+  }
+}
+
+@utility rule-columns {
+  @apply grid grid-cols-[0.875rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 @2xl:grid-cols-[minmax(0,1fr)_0.875rem_8.75rem_8rem_3.5rem];
 }
 
 @utility popup-list {
@@ -358,6 +368,7 @@
   .icon--note { --svg: url("icons/note.svg"); }
   .icon--overview { --svg: url("icons/overview.svg"); }
   .icon--plus { --svg: url("icons/plus.svg"); }
+  .icon--rules { --svg: url("icons/rules.svg"); }
   .icon--search { --svg: url("icons/search.svg"); }
   .icon--settings { --svg: url("icons/settings.svg"); }
   .icon--sidebar { --svg: url("icons/sidebar.svg"); }

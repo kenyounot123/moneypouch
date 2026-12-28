@@ -42,6 +42,24 @@ module CategoriesHelper
     end
   end
 
+  def category_row_path(category, span, categories)
+    words = category.search_words(categories)
+
+    if words
+      transactions_path(q: [ *words, span_token(span) ].join(" "))
+    else
+      category_path(category, span_params(span))
+    end
+  end
+
+  def span_token(span)
+    if span.one_month?
+      "@#{month_param(span.last)}"
+    else
+      "@#{span.length}m"
+    end
+  end
+
   def month_bar_height(cents, peak, tallest = MONTH_BAR_HEIGHT)
     if cents.positive?
       [ (cents * tallest.to_f / peak).round, 2 ].max
@@ -71,15 +89,22 @@ module CategoriesHelper
   end
 
   def delete_category_question(category, usage)
-    transactions = usage.transactions_count(category)
     rules = usage.rules_count(category)
 
     [ "Delete #{category.name}?",
-      ("Its #{pluralize(number_with_delimiter(transactions), "transaction")} become uncategorized#{" and count in your totals again" if category.excluded?}." if transactions.positive?),
+      uncategorized_warning(category, usage.transactions_count(category)),
       ("Its #{pluralize(rules, "rule")} will be forgotten." if rules.positive?) ].compact.join(" ")
   end
 
   private
+    def uncategorized_warning(category, count)
+      if count == 1
+        "Its 1 transaction becomes uncategorized#{" and counts in your totals again" if category.excluded?}."
+      elsif count.positive?
+        "Its #{number_with_delimiter(count)} transactions become uncategorized#{" and count in your totals again" if category.excluded?}."
+      end
+    end
+
     def holdings(category, usage)
       rules = usage.rules_count(category)
 

@@ -7,12 +7,14 @@
 
     <ul class="flex flex-col">
       <% trends.recurring.each do |charge| %>
-        <li class="flex items-baseline justify-between gap-4 py-2">
-          <div class="min-w-0">
-            <p class="truncate"><%= charge.name %></p>
-            <p class="text-sm text-tertiary"><%= charge_detail charge %></p>
-          </div>
-          <p class="shrink-0 font-amount"><%= money charge.amount %></p>
+        <li>
+          <%= link_to transactions_path(q: Transaction::Query.text_token(charge.name)), class: "group flex items-baseline justify-between gap-4 py-2" do %>
+            <div class="min-w-0">
+              <p class="truncate underline-offset-3 group-hover:underline"><%= charge.name %></p>
+              <p class="text-sm text-tertiary"><%= charge_detail charge %></p>
+            </div>
+            <p class="shrink-0 font-amount"><%= money charge.amount %></p>
+          <% end %>
         </li>
       <% end %>
     </ul>

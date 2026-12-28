@@ -61,6 +61,20 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal "Hand-drawn icons and a clearer filter bar", section.items.second
   end
 
+  test "drops the issues an item closes along with its links" do
+    closes_one = "* **a:** exclude a category ([#259](https://x.test/259)) ([87b5f5b](https://x.test/87b5f5b)), closes [#250](https://x.test/250)"
+    closes_two = "* **a:** keep the dot ([#256](https://x.test/256)) ([02a076d](https://x.test/02a076d)), closes [#245](https://x.test/245) [#246](https://x.test/246)"
+    release = Release.parse("## 0.3.0\n\n### Features\n\n#{closes_one}\n#{closes_two}\n").first
+
+    assert_equal [ "Exclude a category", "Keep the dot" ], release.sections.first.items
+  end
+
+  test "no item in the real changelog shows a raw link" do
+    items = Release.all.flat_map(&:sections).flat_map(&:items)
+
+    assert_empty items.grep(/\]\(/)
+  end
+
   test "keeps punctuation inside an item" do
     section = Release.parse(CHANGELOG).first.sections.second
 
