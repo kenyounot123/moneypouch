@@ -145,6 +145,10 @@ export default class extends Controller {
     this.frame.querySelector("[data-failure]")?.remove()
   }
 
+  focus() {
+    this.fieldTarget.focus()
+  }
+
   clear() {
     this.fieldTarget.value = ""
     this.dismissed = null
