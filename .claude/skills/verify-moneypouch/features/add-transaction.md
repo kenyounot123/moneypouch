@@ -26,6 +26,6 @@ Sign in. On any page with the sidebar press ⌘K or click `Add` at the top of th
 
 - Invalid shorthand answers `422` and saves nothing, so a `POST /transactions` in the log is not proof of an add. Check the count.
 - `TransactionsController#create` takes `shorthand` and `idempotency_key`. A second post with the same key returns the first row.
-- `/transactions` renders each row with `transactions/_row.html.erb`, not Recent's `_transaction.html.erb`. Count a month's rows with `mp.mjs js 'document.querySelectorAll("main li[id^=transaction_]").length' --port N`. Only the default date sort wraps days in `section`s; any other sort is a flat `ul`. Delete discards the row (sets `discarded_at`), so `Transaction.count` stays the same.
+- `/transactions` renders each row with `transactions/_row.html.erb`, not Recent's `_transaction.html.erb`. Count the loaded rows with `mp.mjs js 'document.querySelectorAll("main li[id^=transaction_]").length' --port N`; a month over 50 rows loads the rest as you scroll, so read its full count from the header's Transactions. Only the default date sort wraps days in `section`s; any other sort is a flat `ul`. Delete discards the row (sets `discarded_at`), so `Transaction.count` stays the same.
 - `User#transactions` returns kept rows only. Count discarded rows with `Transaction.where.not(discarded_at: nil)`.
 - `dev:transactions` writes to the development database every instance shares, and repeated runs add rows. It loads the seed first, so it also resets the `demo` password.

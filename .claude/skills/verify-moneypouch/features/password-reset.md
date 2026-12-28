@@ -3,7 +3,7 @@
 ## Sub-features
 
 - The owner's Account section in `/settings` lists every other account with a "Reset link" button, `form[action="/users/ID/password_reset"] button`. The list is hidden when there are no other accounts.
-- Clicking it returns to `/settings` with a read-only field `#reset_link`, the text "It works once and expires in 24 hours", and a Copy button that reads "Copied" for two seconds.
+- Clicking it returns to `/settings` with a read-only field `#reset_link`, the text "It works once and expires in 24 hours", and a Copy button that reads "Copied" for two seconds. The link starts with the address that account last used (`users.origin`), or the owner's own when there is none, so its host or port can differ from the page's.
 - The link opens `/passwords/TOKEN/edit`, "Choose a new password" with the username. Submitting matching passwords redirects to `/session/new` with the notice "Password changed. Sign in with your new password."
 - A used, expired, or made-up link redirects to `/session/new` with the alert "That reset link has expired or was already used."
 - Mismatched or blank passwords re-render the page with the error and status 422.
