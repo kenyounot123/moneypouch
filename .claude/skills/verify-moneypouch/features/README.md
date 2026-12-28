@@ -15,7 +15,7 @@
 - [trends.md](trends.md). The Trends page: Year at a glance, the category heat grid, Good news, Recurring charges, Income, and the two-month empty state.
 - [voucher.md](voucher.md). How typed shorthand becomes a name, amount, date, and category.
 - [composer.md](composer.md). The ⌘K palette, preview, add and undo, Tab completion, `#` list, `@` calendar, with their handles, lane recipes, and perf budgets.
-- [bank-sync.md](bank-sync.md). Connect SimpleFIN in Settings, pick accounts, sync, Disconnect, the bank icon and marker on rows, and the sync toast.
+- [bank-sync.md](bank-sync.md). Connect SimpleFIN in Settings, pick accounts, sync, Disconnect, the bank icon and marker on rows, the category picker, rules, and the review page with possible duplicates.
 - [import.md](import.md). Import a CSV or xlsx file: the Import page and its drop zone, the Columns grid, the Categories step with its tally, Import, the latest import's Undo, and the empty Overview's ways in.
 - [download.md](download.md). Download CSV on the Settings page and what Import reads back.
 - [demo.md](demo.md). The public demo behind `MONEYPOUCH_DEMO=true`: Try MoneyPouch, sandboxes that delete themselves after 24 hours, the demo note, and the features it turns off.
