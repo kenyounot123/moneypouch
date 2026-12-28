@@ -1,0 +1,52 @@
+<% content_for :title, "Rules" %>
+<%= turbo_stream_from Current.user, :transactions %>
+
+<div class="flex min-h-dvh max-md:flex-col">
+  <%= render "shared/sidebar" %>
+
+  <main class="@container flex min-w-0 flex-1 flex-col px-5 py-9 md:px-14">
+    <div class="flex max-w-3xl flex-col gap-10">
+      <div class="flex flex-col gap-2">
+        <h1 class="text-title">Rules</h1>
+        <p class="text-sm text-tertiary">A rule gives transactions from your bank a category for you, so you only pick it once.</p>
+      </div>
+
+      <% if alert %>
+        <p id="alert" role="alert" class="text-sm text-danger"><%= alert %></p>
+      <% end %>
+
+      <%= render "rules/explainer" %>
+
+      <section class="flex flex-col">
+        <div class="flex items-center justify-between border-b border-primary pb-3">
+          <h2 class="text-heading">Your rules</h2>
+          <% if @rules.any? %>
+            <p class="text-sm text-tertiary"><%= @rules.size %></p>
+          <% end %>
+        </div>
+
+        <% if @rules.any? %>
+          <div class="rule-columns px-2 pt-3 pb-1 text-xs text-tertiary @max-2xl:hidden" aria-hidden="true">
+            <span>When the name is</span>
+            <span></span>
+            <span>Put it in</span>
+            <span>From your bank</span>
+          </div>
+          <ul class="flex flex-col" data-controller="category-picker" data-category-picker-categories-value="<%= picker_categories @categories %>">
+            <% @rules.each do |rule, rows| %>
+              <%= render "rules/rule", rule:, rows: %>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="flex flex-col items-start gap-2 px-2 py-4 text-sm">
+            <p class="font-medium">No rules yet.</p>
+            <p class="text-tertiary">Give a transaction from your bank a category, then choose Make a rule.</p>
+            <% unless Current.user.simplefin_access %>
+              <%= link_to "Connect your bank", settings_path, class: "outline-button ml-0" %>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    </div>
+  </main>
+</div>

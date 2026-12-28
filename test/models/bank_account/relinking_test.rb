@@ -736,8 +736,44 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
     assert_equal 2, @savings.transactions.kept.where(amount_in_cents: -400).count
   end
 
+  [ true, false ].each do |sync_first|
+    test "a daily coffee is not lost when the bank starts sending purchase days at the relink (Sync it first: #{sync_first})" do
+      report = simplefin_report
+      demo_account(report, "Demo Savings")["transactions"] = daily_coffees("old", (2..6))
+      sync_again(@access, report:)
+      BankTransaction.update_all(posted_at: nil)
+      travel 1.day
+      relinked = relinked_report
+      demo_account(relinked, "Relinked Demo Savings")["transactions"] = daily_coffees("new", (3..7), bought_days_before: 1)
+      sync_again(@access, report: relinked)
+      sync_it(@savings.reload.replacement, relinked) if sync_first
+
+      carry_on(relinked)
+      sync_again(@access, report: relinked)
+
+      assert_equal 6, @savings.transactions.kept.where(amount_in_cents: -400).count
+    end
+  end
+
+  { "Pacific/Auckland" => Time.utc(2026, 10, 7, 0), "America/Los_Angeles" => Time.utc(2026, 10, 7, 7) }.each do |zone, posted|
+    [ true, false ].each do |sync_first|
+      test "a purchase the bank sent before its posting day keeps one row in #{zone} (Sync it first: #{sync_first})" do
+        users(:one).update!(time_zone: zone)
+        lunch = bought("lunch", "-9.00", Time.utc(2026, 10, 6, 17), posted:)
+        relinked = with_purchases(old: lunch, new: lunch.merge("id" => "relinked-lunch"))
+        @savings.bank_transactions.update_all(posted_at: nil)
+        sync_it(@savings.reload.replacement, relinked) if sync_first
+
+        carry_on(relinked)
+        sync_again(@access, report: relinked)
+
+        assert_equal 1, @savings.transactions.kept.where(amount_in_cents: -900).count
+      end
+    end
+  end
+
   test "rows a day apart in a chain pair only where one copy fits" do
-    old = ->(id, day) { BankTransaction.new(id:, amount_in_cents: -500, name_key: "coffee", occurred_on: Date.new(2026, 10, day)) }
+    old = ->(id, day) { BankTransaction.new(id:, created_at: Time.utc(2026, 10, 10), amount_in_cents: -500, name_key: "coffee", occurred_on: Date.new(2026, 10, day)) }
     copy = ->(id, day) { BankTransaction.new(id:, amount_in_cents: -500, name_key: "coffee", occurred_on: Date.new(2026, 10, day), posted_at: Time.utc(2026, 10, day, 12)) }
     pairs = ->(olds, copies) { BankTransaction.pair_up(olds, copies).map { |pair| pair.map(&:id) } }
 
@@ -1023,6 +1059,13 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
 
     def coffee(id, time, description: "Blue Bottle", posted: time)
       bought(id, "-4.00", time, description:, posted:)
+    end
+
+    def daily_coffees(prefix, days, bought_days_before: nil)
+      days.map do |day|
+        posted = Time.utc(2026, 10, day, 12)
+        coffee("#{prefix}-coffee-#{day}", bought_days_before && posted - bought_days_before.days, posted:)
+      end
     end
 
     def sent_later(report, external_id = "Demo Savings", by: 1.day)

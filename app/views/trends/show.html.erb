@@ -11,12 +11,11 @@
       <div class="flex flex-col gap-12">
         <%= render "trends/glance", trends: @trends %>
 
-        <div class="grid max-w-[960px] grid-cols-1 items-start gap-12 @6xl:max-w-none @6xl:gap-x-16 @6xl:has-[>div>section]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <%= render "trends/categories", trends: @trends %>
+        <div class="grid grid-cols-1 items-start gap-12 @4xl:gap-x-16 @4xl:has-[>section+div>section]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <%= render "trends/recurring", trends: @trends %>
 
           <div class="flex flex-col gap-12 not-has-[section]:hidden">
             <%= render "trends/notes", trends: @trends %>
-            <%= render "trends/recurring", trends: @trends %>
             <%= render "trends/income", trends: @trends %>
           </div>
         </div>

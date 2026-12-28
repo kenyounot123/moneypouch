@@ -5,6 +5,6 @@ class Simplefin::SyncsController < ApplicationController
 
   def create
     @access.sync_later
-    redirect_to root_path, status: :see_other
+    redirect_back_or_to root_path, status: :see_other
   end
 end

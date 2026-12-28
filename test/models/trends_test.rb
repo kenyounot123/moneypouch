@@ -96,7 +96,7 @@ class TrendsTest < ActiveSupport::TestCase
 
     assert_equal [ "Uncategorized", "Food" ], lines.map(&:label)
     assert_nil lines.first.category
-    assert_equal [ 15_000, 2_000, 17_000 ], lines.last.then { |line| [ line.series.fetch(period("2026-09")), line.current, line.total ] }
+    assert_equal [ 15_000, 2_000, 17_000 ], lines.last.then { |line| [ line.series.fetch(period("2026-09")), line.series.fetch(period("2026-10")), line.total ] }
     assert_equal 12, lines.last.series.size
   end
 
@@ -109,7 +109,7 @@ class TrendsTest < ActiveSupport::TestCase
 
     line = trends_on(@today).spending_lines.first
 
-    assert_equal [ 3_500, 90_000 ], [ line.usual, line.current ]
+    assert_equal [ 3_500, 90_000 ], [ line.usual, line.series.fetch(period("2026-10")) ]
   end
 
   test "usual counts months with nothing as zero" do
@@ -263,6 +263,33 @@ class TrendsTest < ActiveSupport::TestCase
     add(-10_000, "2026-09-02", "Odd", categories(:income))
 
     assert_empty trends_on(@today).sources
+  end
+
+  test "a charge is next due on its usual day in the first month after the last one that reaches today" do
+    charge = Trends::Recurring.new(name: "Rent", amount: 100, previous_amount: nil, day: 31, last_on: Date.new(2027, 1, 31))
+
+    assert_equal Date.new(2027, 2, 28), charge.next_on(Date.new(2027, 2, 1))
+    assert_equal Date.new(2027, 3, 31), charge.next_on(Date.new(2027, 3, 1))
+    assert_equal Date.new(2027, 2, 28), charge.next_on(Date.new(2027, 2, 28))
+  end
+
+  test "a charge paid before its usual day is not due again in the same month" do
+    charge = Trends::Recurring.new(name: "Netflix", amount: 100, previous_amount: nil, day: 7, last_on: Date.new(2026, 10, 5))
+
+    assert_equal Date.new(2026, 11, 7), charge.next_on(Date.new(2026, 10, 6))
+  end
+
+  test "coming up is the next three charges by date, not by size, read in one query" do
+    { "Rent" => [ 1, -200_000 ], "Gym" => [ 25, -4_000 ], "Netflix" => [ 21, -1_500 ], "Water" => [ 28, -5_000 ] }.each do |name, (day, cents)|
+      [ 7, 8, 9 ].each { |month| add(cents, "2026-#{format("%02d", month)}-#{format("%02d", day)}", name) }
+    end
+    trends = trends_on(@today)
+
+    names = nil
+    queries = count_queries { names = trends.coming_up.map(&:name) }
+
+    assert_equal [ "Netflix", "Gym", "Water" ], names
+    assert_equal 1, queries
   end
 
   private

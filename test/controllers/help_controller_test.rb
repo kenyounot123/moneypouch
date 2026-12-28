@@ -33,4 +33,16 @@ class HelpControllerTest < ActionDispatch::IntegrationTest
     assert_select "li#help-type-a-transaction dd", text: /Required/, minimum: 2
     assert_select "li#help-type-a-transaction dd", text: /The last one used for that name/
   end
+
+  test "the gold square covers every transaction that needs a category" do
+    sign_in_as(users(:one))
+
+    get help_url
+    assert_select "li#help-gold-square p", text: "A transaction that needs a category."
+
+    [ root_url, transactions_url ].each do |url|
+      get url
+      assert_select "aside#help-aside", text: /A transaction that needs a category\./
+    end
+  end
 end

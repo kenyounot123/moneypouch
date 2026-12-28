@@ -1,0 +1,4 @@
+<% text = sync_status(access, state) %>
+<% if text %>
+  <p class="<%= class_names "text-sm text-tertiary", local_assigns[:class] %>" data-field="sync-status"><%= text %></p>
+<% end %>

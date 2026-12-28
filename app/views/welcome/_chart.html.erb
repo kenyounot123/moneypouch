@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-5 pt-7" data-controller="chart">
+<div class="flex flex-col gap-5" data-controller="chart">
   <% if chart.summary? %>
     <%= render "welcome/summary_chart", period:, chart:, summary:, focus: %>
     <% if focus %>

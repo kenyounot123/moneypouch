@@ -388,10 +388,4 @@ class Transaction::DuplicatesTest < ActiveSupport::TestCase
     def read(duplicates)
       duplicates.each { |duplicate| [ duplicate.typed.import&.filename, duplicate.bank_rows.map(&:bank_account_name) ] }
     end
-
-    def count_queries(&)
-      count = 0
-      ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record", &)
-      count
-    end
 end
