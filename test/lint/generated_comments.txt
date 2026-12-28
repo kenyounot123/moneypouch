@@ -1,9 +1,9 @@
 .github/workflows/ci.yml: # services:
-.github/workflows/ci.yml: #  redis:
-.github/workflows/ci.yml: #    image: valkey/valkey:8
-.github/workflows/ci.yml: #    ports:
-.github/workflows/ci.yml: #      - 6379:6379
-.github/workflows/ci.yml: #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+.github/workflows/ci.yml: # redis:
+.github/workflows/ci.yml: # image: valkey/valkey:8
+.github/workflows/ci.yml: # ports:
+.github/workflows/ci.yml: # - 6379:6379
+.github/workflows/ci.yml: # options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
 .github/workflows/ci.yml: # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
 .github/workflows/ci.yml: # REDIS_URL: redis://localhost:6379/0
 .rubocop.yml: # Omakase Ruby styling for Rails
@@ -11,12 +11,9 @@
 .rubocop.yml: #
 .rubocop.yml: # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
 .rubocop.yml: # Layout/SpaceInsideArrayLiteralBrackets:
-.rubocop.yml: #   Enabled: false
+.rubocop.yml: # Enabled: false
 Dockerfile: # syntax=docker/dockerfile:1
 Dockerfile: # check=error=true
-Dockerfile: # This Dockerfile is designed for production, not development. Build and run it by hand:
-Dockerfile: # docker build -t moneypouch .
-Dockerfile: # docker run -d -p 8080:80 -v moneypouch-data:/rails/storage --name moneypouch moneypouch
 Dockerfile: # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 Dockerfile: # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 Dockerfile: # Rails app lives here
@@ -55,7 +52,7 @@ Gemfile: # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/
 Gemfile: # Use console on exceptions pages [https://github.com/rails/web-console]
 Rakefile: # Add your own tasks in files placed in lib/tasks ending in .rake,
 Rakefile: # for example lib/tasks/capistrano.rake, and they will automatically be available to Rake.
-app/assets/stylesheets/application.css: /*
+app/assets/stylesheets/application.css: /* * This is a manifest file that'll be compiled into application.css. * * With Propshaft, assets are served efficiently without preprocessing steps. You can still include * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard * cascading order, meaning styles declared later in the document or manifest will override earlier ones, * depending on specificity. * * Consider organizing styles into separate files for maintainability. */
 app/controllers/application_controller.rb: # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
 app/controllers/application_controller.rb: # Changes to the importmap will invalidate the etag for HTML responses
 app/javascript/application.js: // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
@@ -72,7 +69,7 @@ bin/setup: # This script is idempotent, so that you can run it at any time and g
 bin/setup: # Add necessary setup steps to this file.
 bin/setup: # puts "\n== Copying sample files =="
 bin/setup: # unless File.exist?("config/database.yml")
-bin/setup: #   FileUtils.cp "config/database.yml.sample", "config/database.yml"
+bin/setup: # FileUtils.cp "config/database.yml.sample", "config/database.yml"
 bin/setup: # end
 bin/setup: # flush the output before exec(2) so that it displays
 config.ru: # This file is used by Rack-based servers to start the application.
@@ -105,21 +102,19 @@ config/ci.rb: # step "Tests: System", "bin/rails test:system"
 config/ci.rb: # Optional: set a green GitHub commit status to unblock PR merge.
 config/ci.rb: # Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.
 config/ci.rb: # if success?
-config/ci.rb: #   step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"
+config/ci.rb: # step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"
 config/ci.rb: # else
-config/ci.rb: #   failure "Signoff: CI failed. Do not merge or deploy.", "Fix the issues and try again."
+config/ci.rb: # failure "Signoff: CI failed. Do not merge or deploy.", "Fix the issues and try again."
 config/ci.rb: # end
 config/database.yml: # SQLite. Versions 3.8.0 and up are supported.
-config/database.yml: #   gem install sqlite3
+config/database.yml: # gem install sqlite3
 config/database.yml: #
-config/database.yml: #   Ensure the SQLite 3 gem is defined in your Gemfile
-config/database.yml: #   gem "sqlite3"
+config/database.yml: # Ensure the SQLite 3 gem is defined in your Gemfile
+config/database.yml: # gem "sqlite3"
 config/database.yml: #
 config/database.yml: # Warning: The database defined as "test" will be erased and
 config/database.yml: # re-generated from your development database when you run "rake".
 config/database.yml: # Do not set this db to the same as development or production.
-config/database.yml: # Store production database in the storage/ directory, which by default
-config/database.yml: # is the moneypouch-data volume that docker run and Compose mount.
 config/environment.rb: # Load the Rails application.
 config/environment.rb: # Initialize the Rails application.
 config/environments/development.rb: # Settings specified here will take precedence over those in config/application.rb.
@@ -171,8 +166,8 @@ config/environments/production.rb: # Do not dump schema after migrations.
 config/environments/production.rb: # Only use :id for inspections in production.
 config/environments/production.rb: # Enable DNS rebinding protection and other `Host` header attacks.
 config/environments/production.rb: # config.hosts = [
-config/environments/production.rb: #   "example.com",     # Allow requests from example.com
-config/environments/production.rb: #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
+config/environments/production.rb: # "example.com", # Allow requests from example.com
+config/environments/production.rb: # /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
 config/environments/production.rb: # ]
 config/environments/production.rb: #
 config/environments/production.rb: # Skip DNS rebinding protection for the default health check endpoint.
@@ -211,14 +206,14 @@ config/initializers/inflections.rb: # Add new inflection rules using the followi
 config/initializers/inflections.rb: # are locale specific, and you may define rules for as many different
 config/initializers/inflections.rb: # locales as you wish. All of these examples are active by default:
 config/initializers/inflections.rb: # ActiveSupport::Inflector.inflections(:en) do |inflect|
-config/initializers/inflections.rb: #   inflect.plural /^(ox)$/i, "\\1en"
-config/initializers/inflections.rb: #   inflect.singular /^(ox)en/i, "\\1"
-config/initializers/inflections.rb: #   inflect.irregular "person", "people"
-config/initializers/inflections.rb: #   inflect.uncountable %w( fish sheep )
+config/initializers/inflections.rb: # inflect.plural /^(ox)$/i, "\\1en"
+config/initializers/inflections.rb: # inflect.singular /^(ox)en/i, "\\1"
+config/initializers/inflections.rb: # inflect.irregular "person", "people"
+config/initializers/inflections.rb: # inflect.uncountable %w( fish sheep )
 config/initializers/inflections.rb: # end
 config/initializers/inflections.rb: # These inflection rules are supported but not enabled by default:
 config/initializers/inflections.rb: # ActiveSupport::Inflector.inflections(:en) do |inflect|
-config/initializers/inflections.rb: #   inflect.acronym "RESTful"
+config/initializers/inflections.rb: # inflect.acronym "RESTful"
 config/initializers/inflections.rb: # end
 config/puma.rb: # This configuration file will be evaluated by Puma. The top-level methods that
 config/puma.rb: # are invoked here are part of Puma's configuration DSL. For more information
@@ -253,24 +248,24 @@ config/puma.rb: # Run the Solid Queue supervisor inside of Puma for single-serve
 config/puma.rb: # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 config/puma.rb: # In other environments, only set the PID file if requested.
 config/recurring.yml: # examples:
-config/recurring.yml: #   periodic_cleanup:
-config/recurring.yml: #     class: CleanSoftDeletedRecordsJob
-config/recurring.yml: #     queue: background
-config/recurring.yml: #     args: [ 1000, { batch_size: 500 } ]
-config/recurring.yml: #     schedule: every hour
-config/recurring.yml: #   periodic_cleanup_with_command:
-config/recurring.yml: #     command: "SoftDeletedRecord.due.delete_all"
-config/recurring.yml: #     priority: 2
-config/recurring.yml: #     schedule: at 5am every day
+config/recurring.yml: # periodic_cleanup:
+config/recurring.yml: # class: CleanSoftDeletedRecordsJob
+config/recurring.yml: # queue: background
+config/recurring.yml: # args: [ 1000, { batch_size: 500 } ]
+config/recurring.yml: # schedule: every hour
+config/recurring.yml: # periodic_cleanup_with_command:
+config/recurring.yml: # command: "SoftDeletedRecord.due.delete_all"
+config/recurring.yml: # priority: 2
+config/recurring.yml: # schedule: at 5am every day
 db/seeds.rb: # This file should ensure the existence of records required to run the application in every environment (production,
 db/seeds.rb: # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 db/seeds.rb: # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 db/seeds.rb: #
 db/seeds.rb: # Example:
 db/seeds.rb: #
-db/seeds.rb: #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-db/seeds.rb: #     MovieGenre.find_or_create_by!(name: genre_name)
-db/seeds.rb: #   end
+db/seeds.rb: # ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
+db/seeds.rb: # MovieGenre.find_or_create_by!(name: genre_name)
+db/seeds.rb: # end
 test/test_helper.rb: # Run tests in parallel with specified workers
 test/test_helper.rb: # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
 test/test_helper.rb: # Add more helper methods to be used by all tests here...

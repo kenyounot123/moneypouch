@@ -7,8 +7,8 @@ class CommentsTest < ActiveSupport::TestCase
   SCRIPT = %r{\A(?:bin|script)/}
   RUBY_DIRECTIVE = /\A#(?:!| frozen_string_literal: )/
   PATTERNS = {
-    /\.(?:js|mjs)\z/ => %r{^[ \t]*(?://|/\*).*|[ \t]//[ \t].*},
-    /\.css\z/ => %r{/\*.*},
+    /\.(?:js|mjs)\z/ => %r{^[ \t]*//.*|[ \t]//[ \t].*|/\*(?m:.*?)\*/},
+    /\.css\z/ => %r{/\*.*?\*/}m,
     /\.erb\z/ => /<%-?\s*#(?!\s*(?:locals:|herb:disable )).*|<!--.*/,
     /(?:\.ya?ml|\ADockerfile)\z/ => /^[ \t]*#.*|[ \t]#[ \t].*/
   }.freeze
@@ -27,7 +27,7 @@ class CommentsTest < ActiveSupport::TestCase
   private
     def comments
       project_files.reject { |path| path.match?(SKIPPED) }.flat_map do |path|
-        comments_in(path).map { |comment| "#{path}: #{comment.strip}" }
+        comments_in(path).map { |comment| "#{path}: #{comment.squish}" }
       end
     end
 
