@@ -89,15 +89,22 @@ module CategoriesHelper
   end
 
   def delete_category_question(category, usage)
-    transactions = usage.transactions_count(category)
     rules = usage.rules_count(category)
 
     [ "Delete #{category.name}?",
-      ("Its #{pluralize(number_with_delimiter(transactions), "transaction")} become uncategorized#{" and count in your totals again" if category.excluded?}." if transactions.positive?),
+      uncategorized_warning(category, usage.transactions_count(category)),
       ("Its #{pluralize(rules, "rule")} will be forgotten." if rules.positive?) ].compact.join(" ")
   end
 
   private
+    def uncategorized_warning(category, count)
+      if count == 1
+        "Its 1 transaction becomes uncategorized#{" and counts in your totals again" if category.excluded?}."
+      elsif count.positive?
+        "Its #{number_with_delimiter(count)} transactions become uncategorized#{" and count in your totals again" if category.excluded?}."
+      end
+    end
+
     def holdings(category, usage)
       rules = usage.rules_count(category)
 

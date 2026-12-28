@@ -125,7 +125,7 @@ class Categories::ExclusionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "form[action=?][data-turbo-confirm*='count in your totals again']", category_merge_path(categories(:food))
     assert_select "button[aria-label='Delete Food']" do |button|
-      assert_match "count in your totals again", button.first["data-turbo-confirm"]
+      assert_match "counts in your totals again", button.first["data-turbo-confirm"]
     end
   end
 
