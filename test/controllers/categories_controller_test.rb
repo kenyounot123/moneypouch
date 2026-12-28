@@ -243,34 +243,6 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Open category", count: 0
   end
 
-  test "lists the rules at the foot, and Forget stays on Categories" do
-    get categories_url
-
-    assert_select "h2", text: "Rules"
-    assert_select "li", text: "Rules you make show up here."
-
-    rule = users(:one).rules.create!(name: "Corner Cafe", name_key: "corner cafe", category: categories(:food))
-
-    get categories_url
-
-    assert_select "li", text: /“Corner Cafe”\s+Food\s+0 rows/ do
-      assert_select "form[action=?] button", rule_path(rule), text: "Forget"
-    end
-
-    delete rule_url(rule), headers: { "Referer" => categories_url }
-
-    assert_redirected_to categories_url
-    assert_not Rule.exists?(rule.id)
-  end
-
-  test "the demo lists no rules" do
-    with_demo do
-      get categories_url
-    end
-
-    assert_select "h2", text: "Rules", count: 0
-  end
-
   test "renames a category and goes back to the page it was renamed on" do
     patch category_url(categories(:food)), params: { category: { name: "Eating out" } }
 

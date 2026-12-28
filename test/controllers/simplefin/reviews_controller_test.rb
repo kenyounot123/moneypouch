@@ -79,12 +79,14 @@ class Simplefin::ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "“John's Fishin Shack” Transfer 3 rows · just now Forget", "“Grocery store” Food 4 rows Forget" ],
       css_select("section:has(h2) ul li").map { _1.text.squish }
     assert_select "li[data-just-made]", 1
+    assert_select "section a[href=?]", rules_path, text: "Edit rules"
   end
 
   test "with no rules yet the panel says where they come from" do
     get simplefin_review_url
 
     assert_select "section ul li", text: "Rules you make show up here."
+    assert_select "a", text: "Edit rules", count: 0
   end
 
   test "Done marks every sync reviewed and goes to the Overview" do

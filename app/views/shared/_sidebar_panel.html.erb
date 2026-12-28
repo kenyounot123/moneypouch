@@ -16,6 +16,9 @@
     <%= sidebar_link_to "Overview", root_path, icon: :overview %>
     <%= sidebar_link_to "Transactions", transactions_path, icon: :transactions %>
     <%= sidebar_link_to "Categories", categories_path, icon: :categories, active: request.path.start_with?(categories_path) %>
+    <% unless demo? %>
+      <%= sidebar_link_to "Rules", rules_path, icon: :rules, active: request.path.start_with?(rules_path) %>
+    <% end %>
     <%= sidebar_link_to "Trends", trends_path, icon: :trends %>
     <% unless demo? %>
       <%= sidebar_link_to "Import", new_import_path, icon: :import, active: request.path.start_with?(imports_path) %>

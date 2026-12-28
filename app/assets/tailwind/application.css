@@ -253,6 +253,10 @@
   }
 }
 
+@utility rule-columns {
+  @apply grid grid-cols-[0.875rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 @2xl:grid-cols-[minmax(0,1fr)_0.875rem_8.75rem_8rem_3.5rem];
+}
+
 @utility popup-list {
   --option-padding: --spacing(1.5);
   --list-padding: --spacing(1);
@@ -364,6 +368,7 @@
   .icon--note { --svg: url("icons/note.svg"); }
   .icon--overview { --svg: url("icons/overview.svg"); }
   .icon--plus { --svg: url("icons/plus.svg"); }
+  .icon--rules { --svg: url("icons/rules.svg"); }
   .icon--search { --svg: url("icons/search.svg"); }
   .icon--settings { --svg: url("icons/settings.svg"); }
   .icon--sidebar { --svg: url("icons/sidebar.svg"); }

@@ -3,9 +3,10 @@ require "test_helper"
 class DemoModeTest < ActionDispatch::IntegrationTest
   include SimplefinTestHelper
 
-  test "bank sync and imports are not found in the demo" do
+  test "bank sync, rules, and imports are not found in the demo" do
     activate(connect_simplefin(users(:one)))
     import = users(:one).start_import(import_file("personal.csv"))
+    rule = users(:one).rules.create!(name: "Corner Cafe", name_key: "corner cafe", transfer: true)
     sign_in_as users(:one)
 
     with_demo do
@@ -14,6 +15,7 @@ class DemoModeTest < ActionDispatch::IntegrationTest
         [ :patch, simplefin_access_path ], [ :delete, simplefin_access_path ], [ :post, simplefin_sync_path ],
         [ :get, simplefin_review_path ], [ :post, simplefin_review_completion_path ],
         [ :patch, bank_account_path(users(:one).bank_accounts.first) ],
+        [ :get, rules_path ], [ :patch, rule_path(rule) ], [ :delete, rule_path(rule) ],
         [ :get, new_import_path ], [ :post, imports_path ], [ :delete, import_path(import) ],
         [ :get, edit_import_columns_path(import) ], [ :patch, import_columns_path(import) ],
         [ :get, edit_import_categories_path(import) ], [ :patch, import_categories_path(import) ], [ :post, import_transactions_path(import) ]
@@ -83,6 +85,7 @@ class DemoModeTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_simplefin_access_path, count: 0
     assert_select "form[action=?]", registration_path, count: 0
     assert_select "a[href=?]", new_import_path, count: 0
+    assert_select "a[href=?]", rules_path, count: 0
   end
 
   test "a sandbox sees when it is deleted, how to install, and where to send feedback" do
@@ -107,12 +110,13 @@ class DemoModeTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-label=Demo]", count: 0
   end
 
-  test "outside the demo Settings keep Connect your bank and the sidebar keeps Import" do
+  test "outside the demo Settings keep Connect your bank and the sidebar keeps Rules and Import" do
     sign_in_as users(:one)
 
     get settings_path
 
     assert_select "a[href=?]", new_simplefin_access_path, text: "Connect your bank"
+    assert_select "a[href=?]", rules_path, text: "Rules"
     assert_select "a[href=?]", new_import_path, text: "Import"
     assert_select "span", text: "Not available in the demo", count: 0
   end
