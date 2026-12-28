@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.29.0](https://github.com/kenyounot123/moneypouch/compare/v0.28.1...v0.29.0) (2026-12-28)
+
+
+### Features
+
+* **bank-sync:** sync from Overview and Transactions ([#296](https://github.com/kenyounot123/moneypouch/issues/296)) ([0e39f3d](https://github.com/kenyounot123/moneypouch/commit/0e39f3d4667250f4dcc3b93da224f27d2a7f87c9))
+* **rules:** add a Rules page to see, understand and change rules ([#300](https://github.com/kenyounot123/moneypouch/issues/300)) ([9c710e9](https://github.com/kenyounot123/moneypouch/commit/9c710e9425d5772de03dc4dd57865ef260e07e93))
+
+
+### Bug Fixes
+
+* clean release note links, explain the sync limit in Settings, and correct two lines of copy ([#299](https://github.com/kenyounot123/moneypouch/issues/299)) ([66faaac](https://github.com/kenyounot123/moneypouch/commit/66faaacdd2724127d344824f7e1d6ee2ae0dc52c))
+* **composer:** return focus to the field after a mouse Undo ([#301](https://github.com/kenyounot123/moneypouch/issues/301)) ([5924653](https://github.com/kenyounot123/moneypouch/commit/59246538168a80d79c6f7808b4e8eecdb7e611e8))
+
 ## [0.28.1](https://github.com/kenyounot123/moneypouch/compare/v0.28.0...v0.28.1) (2026-12-27)
 
 
