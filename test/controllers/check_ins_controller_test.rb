@@ -118,7 +118,7 @@ class CheckInsControllerTest < ActionDispatch::IntegrationTest
     get check_in_url("2026-12")
     before = css_select("main").to_s
 
-    add(-999_900, "2027-01-01", "Rent", @food)
+    add(-210_000, "2027-01-01", "Rent", @food)
     add 500_000, "2027-01-02", "Pay"
     get check_in_url("2026-12")
 
