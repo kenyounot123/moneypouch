@@ -80,6 +80,25 @@ class Transaction::ShorthandTest < ActiveSupport::TestCase
       read("#Food lunch 12"))
   end
 
+  test "reads a bang word as the tax label, in any place" do
+    assert_equal [ [ "med", "lunch" ], [ "med", "lunch" ], [ "med", "lunch" ] ],
+      [ "!med lunch 12", "lunch !med, 12", "lunch 12 !med" ].map { |shorthand| read_tax_label(shorthand) }
+  end
+
+  test "counts a bang only at the start of a word" do
+    assert_equal [ nil, "Yum!" ], read_tax_label("Yum! 5")
+    assert_equal [ nil, "lunch!med" ], read_tax_label("lunch!med 5")
+    assert_equal [ nil, "lunch !!" ], read_tax_label("lunch !! 5")
+  end
+
+  test "takes a lone bang out of the name and reads no tax label" do
+    assert_equal [ nil, "lunch" ], read_tax_label("lunch 12 !")
+  end
+
+  test "takes only the first bang word" do
+    assert_equal [ "medical", "lunch !side" ], read_tax_label("lunch !medical 12 !side")
+  end
+
   test "takes a bare hash out of the name and leaves the category to inference" do
     assert_equal({ name: "Trader Joe's", amount_in_cents: -6412, category_word: nil, occurred_on: SUNDAY, dated: false, errors: [] },
       read("Trader Joe's 64.12 #"))
@@ -238,10 +257,10 @@ class Transaction::ShorthandTest < ActiveSupport::TestCase
       read("lunch @work 12 @"))
   end
 
-  test "marks where the amount, date, and category sit in the typed text" do
-    tokens = Transaction::Shorthand.read("Blue  Bottle 5.50 @sep 26 #food #", today: SUNDAY).tokens
+  test "marks where the amount, date, category, and tax label sit in the typed text" do
+    tokens = Transaction::Shorthand.read("Blue  Bottle 5.50 @sep 26 #food # !med !", today: SUNDAY).tokens
 
-    assert_equal [ [ :amount, 13, 17 ], [ :date, 18, 25 ], [ :category, 26, 31 ], [ :category, 32, 33 ] ],
+    assert_equal [ [ :amount, 13, 17 ], [ :date, 18, 25 ], [ :category, 26, 31 ], [ :category, 32, 33 ], [ :tax_label, 34, 38 ], [ :tax_label, 39, 40 ] ],
       tokens.map { |token| [ token.kind, token.start, token.finish ] }
   end
 
@@ -314,6 +333,11 @@ class Transaction::ShorthandTest < ActiveSupport::TestCase
     end
 
     def read(shorthand, today: SUNDAY)
-      Transaction::Shorthand.read(shorthand, today:).to_h.except(:tokens, :signed)
+      Transaction::Shorthand.read(shorthand, today:).to_h.except(:tokens, :signed, :tax_label_word)
+    end
+
+    def read_tax_label(shorthand)
+      parts = Transaction::Shorthand.read(shorthand, today: SUNDAY)
+      [ parts.tax_label_word, parts.name ]
     end
 end

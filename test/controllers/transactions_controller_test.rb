@@ -657,6 +657,37 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "brandnew", Transaction.order(:id).last.category.name
   end
 
+  test "saves the name, amount, category, and tax label, typed in any order" do
+    health = users(:one).categories.create!(name: "Health")
+
+    [ "CVS 24.10 #health !medical", "!medical #health 24.10 CVS" ].each_with_index do |shorthand, at|
+      post transactions_url, params: { shorthand:, idempotency_key: "key-tax-#{at}" }
+
+      assert_equal [ "CVS", -2410, health, tax_labels(:medical) ],
+        Transaction.order(:id).last.then { |transaction| [ transaction.name, transaction.amount_in_cents, transaction.category, transaction.tax_label ] }, shorthand
+    end
+  end
+
+  test "keeps the tax label when an undone line is added again" do
+    post transactions_url, params: { shorthand: "CVS 24.10 !side", idempotency_key: "key-undo-1" }
+    delete transaction_url(Transaction.order(:id).last)
+
+    assert_equal "CVS 24.10 !side", flash[:shorthand]
+
+    post transactions_url, params: { shorthand: flash[:shorthand], idempotency_key: "key-undo-2" }
+
+    assert_equal tax_labels(:side_work), Transaction.order(:id).last.tax_label
+  end
+
+  test "refuses a tax word that matches no label, and saves nothing" do
+    assert_no_difference [ "Transaction.count", "TaxLabel.count" ] do
+      post transactions_url, params: { shorthand: "coffee 5 !nope", idempotency_key: "key-nope" }, as: :turbo_stream
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=replace][target=voucher] .animate-shake", text: "No tax label matches “nope”."
+  end
+
   test "keeps invalid shorthand, shakes the voucher, and saves nothing" do
     assert_no_difference("Transaction.count") do
       post transactions_url, params: { shorthand: "coffee", idempotency_key: "key-3" }, as: :turbo_stream
