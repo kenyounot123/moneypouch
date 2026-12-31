@@ -42,6 +42,9 @@ class Help::Topic < Data.define(:slug, :title, :section, :pages)
     "Check-in" => [
       [ "monthly-check-in", "Look back on a month", %w[ check_in transactions ] ]
     ],
+    "Taxes" => [
+      [ "tax-folder", "See a year of taxes", %w[ taxes transactions ] ]
+    ],
     "Your data" => [
       [ "download", "Download everything", %w[ settings ] ],
       [ "shortcuts", "See every shortcut", %w[ settings ] ]

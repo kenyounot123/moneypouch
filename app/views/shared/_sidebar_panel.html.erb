@@ -20,6 +20,7 @@
       <%= sidebar_link_to "Rules", rules_path, icon: :rules, active: request.path.start_with?(rules_path) %>
     <% end %>
     <%= sidebar_link_to "Trends", trends_path, icon: :trends %>
+    <%= sidebar_link_to "Taxes", taxes_path, icon: :folder, active: request.path.start_with?(taxes_path) %>
     <% unless demo? %>
       <%= sidebar_link_to "Import", new_import_path, icon: :import, active: request.path.start_with?(imports_path) %>
     <% end %>

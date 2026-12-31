@@ -15,6 +15,7 @@
 - [tax-labels.md](tax-labels.md). The tax answer on a row: the folder menu, the `Taxes: …` tag, the sheet's `Taxes` field, and the `Tax labels` section in Settings.
 - [rules.md](rules.md). The Rules page at `/rules`: how a rule works, each rule's name, category, and count, changing one with the picker, Forget, and the empty state.
 - [trends.md](trends.md). The Trends page: Year at a glance, Recurring charges, Good news, Income, and the two-month empty state.
+- [taxes.md](taxes.md). The Taxes page at `/taxes/2026`: totals by label, Might belong here with Undo, the rows and their sheet, and the check-in's tax step.
 - [check-in.md](check-in.md). A finished month on one page at `/check-in/YYYY-MM`: net, each category against its usual, what is coming up, late bank accounts, and possible duplicates.
 - [voucher.md](voucher.md). How typed shorthand becomes a name, amount, date, and category.
 - [composer.md](composer.md). The ⌘K palette, preview, add and undo, Tab completion, `#` list, `@` calendar, with their handles, lane recipes, and perf budgets.

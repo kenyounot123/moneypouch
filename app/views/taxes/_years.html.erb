@@ -1,0 +1,7 @@
+<nav class="flex gap-1 rounded-[10px] bg-level-3 p-1" aria-label="Year">
+  <%= link_to "‹ #{year - 1}", tax_path(year - 1), class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+  <span class="rounded-sm bg-level-2 px-3 py-1.5 text-sm font-medium text-primary shadow-control" aria-current="true"><%= year %></span>
+  <% if year < Date.current.year %>
+    <%= link_to "#{year + 1} ›", tax_path(year + 1), class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+  <% end %>
+</nav>
