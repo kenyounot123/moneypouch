@@ -9,7 +9,7 @@ class WelcomeController < ApplicationController
     @spending = Spending.new(transactions, @period)
     trends = Trends.new(transactions, today: Date.current)
     @coming_up = trends.coming_up
-    @check_in = CheckIn.ready_for(Current.user, today: Date.current, trends:)
+    @check_in = CheckIn.ready_for(Current.user, today: Date.current, trends:) unless turbo_frame_request?
     @chart = Chart.new(params[:chart])
     @summary = Summary.new(transactions, @period) if @chart.summary?
     @focus = Period.new(@period.kind, today: Date.current, on: params[:focus]) if @chart.summary? && params[:focus].present?

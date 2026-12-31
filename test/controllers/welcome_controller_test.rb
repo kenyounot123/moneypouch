@@ -643,6 +643,17 @@ class WelcomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=check-in-heading]", count: 0
   end
 
+  test "switching the period leaves the card out of the response" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      history "2026-10", "2026-11", "2026-12"
+
+      get root_url(period: "week"), headers: { "Turbo-Frame" => "spending" }
+    end
+
+    assert_select "turbo-frame#spending"
+    assert_select "section[aria-labelledby=check-in-heading]", count: 0
+  end
+
   test "the card names an account that has not sent the month" do
     travel_to Time.utc(2027, 1, 2, 18) do
       history "2026-10", "2026-11", "2026-12"
