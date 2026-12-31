@@ -218,6 +218,41 @@ class Transaction::DuplicatesTest < ActiveSupport::TestCase
     assert_equal [ eating_out, "With Sam" ], from_bank("lunch").then { |row| [ row.category, row.note ] }
   end
 
+  test "Same transaction puts the typed row's tax label on the one bank row" do
+    sync bank_row("lunch", -1_100, 10)
+    lunch = typed("Lunch", -1_100, 12)
+    lunch.label_for_taxes(tax_labels(:medical))
+
+    @user.merge_duplicate(lunch.id, bank_ids("lunch"))
+
+    assert_equal tax_labels(:medical), from_bank("lunch").tax_label
+  end
+
+  test "Same transaction puts the typed row's tax label on every bank row it was merged into" do
+    sync bank_row("first", -4_820, 10), bank_row("second", -1_737, 10)
+    groceries = typed("Groceries", -6_557, 10)
+    groceries.label_for_taxes(tax_labels(:medical))
+
+    @user.merge_duplicate(groceries.id, bank_ids("first", "second"))
+
+    assert_equal [ tax_labels(:medical) ] * 2, [ from_bank("first"), from_bank("second") ].map(&:tax_label)
+  end
+
+  test "Same transaction gives Medical when one copy says No and the other Medical" do
+    sync bank_row("first", -1_100, 10, "Pharmacy"), bank_row("second", -1_200, 10, "Clinic")
+    from_bank("first").leave_out_of_taxes
+    from_bank("second").label_for_taxes(tax_labels(:medical))
+    first = typed("Pharmacy", -1_100, 12)
+    first.label_for_taxes(tax_labels(:medical))
+    second = typed("Clinic", -1_200, 12)
+    second.leave_out_of_taxes
+
+    @user.merge_duplicate(first.id, bank_ids("first"))
+    @user.merge_duplicate(second.id, bank_ids("second"))
+
+    assert_equal [ [ tax_labels(:medical), false ] ] * 2, [ from_bank("first"), from_bank("second") ].map { |row| [ row.tax_label, row.left_out_of_taxes? ] }
+  end
+
   test "Same transaction with nothing to give leaves the bank row waiting for a category" do
     sync bank_row("lunch", -1_100, 10)
     lunch = typed("Lunch", -1_100, 12)

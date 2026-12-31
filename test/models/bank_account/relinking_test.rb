@@ -587,6 +587,39 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
     assert_equal [ "Bikes", "new bike", false ], [ kept.category.name, kept.note, kept.counted? ]
   end
 
+  test "after Same account the row you keep has the tax answer, whichever copy had it" do
+    replacement = synced_replacement
+    old_rows = @savings.transactions.index_by(&:amount_in_cents)
+    new_rows = replacement.transactions.index_by(&:amount_in_cents)
+    old_rows[-13550].label_for_taxes(tax_labels(:medical))
+    new_rows[-13550].leave_out_of_taxes
+    new_rows[-13000].label_for_taxes(tax_labels(:medical))
+    old_rows[-1000].leave_out_of_taxes
+    new_rows[-1000].label_for_taxes(tax_labels(:medical))
+    old_rows[-550].label_for_taxes(tax_labels(:donations))
+    new_rows[-550].label_for_taxes(tax_labels(:medical))
+    new_rows[196000].leave_out_of_taxes
+
+    carry_on(relinked_report)
+
+    assert_equal({ -13550 => "Medical", -13000 => "Medical", -1000 => "Medical", -550 => "Donations", 196000 => "No" }, tax_answers_by_amount)
+  end
+
+  test "the copy you kept brings its tax answer to the row you had deleted" do
+    replacement = synced_replacement
+    old_rows = @savings.transactions.index_by(&:amount_in_cents)
+    new_rows = replacement.transactions.index_by(&:amount_in_cents)
+    old_rows.values_at(-13550, -13000, -1000).each(&:discard)
+    old_rows[-13550].label_for_taxes(tax_labels(:medical))
+    new_rows[-13550].label_for_taxes(tax_labels(:donations))
+    old_rows[-13000].label_for_taxes(tax_labels(:medical))
+    new_rows[-1000].leave_out_of_taxes
+
+    carry_on(relinked_report)
+
+    assert_equal({ -13550 => "Donations", -13000 => nil, -1000 => "No" }, tax_answers_by_amount.slice(-13550, -13000, -1000))
+  end
+
   test "a row you left out of totals counts when its other copy still counted" do
     @savings.transactions.find_by!(amount_in_cents: -13550).exclude
     synced_replacement
@@ -1011,6 +1044,10 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
 
     def checking
       @checking ||= @access.bank_accounts.find_by!(external_id: "Demo Checking")
+    end
+
+    def tax_answers_by_amount
+      @savings.transactions.kept.to_h { |row| [ row.amount_in_cents, row.tax_label&.name || ("No" if row.left_out_of_taxes?) ] }
     end
 
     def synced_replacement

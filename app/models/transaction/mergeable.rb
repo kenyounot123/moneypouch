@@ -25,7 +25,7 @@ module Transaction::Mergeable
         update!(excluded: excluded? && copy.excluded?)
       else
         categorize(copy.categorization) unless paired? && bank_transaction.transfer_partner.linked_transaction.kept?
-        update!(note: copy.note, excluded: copy.excluded?, discarded_at: nil)
+        update!(note: copy.note, excluded: copy.excluded?, tax_label: copy.tax_label, left_out_of_taxes: copy.left_out_of_taxes?, discarded_at: nil)
       end
     end
 
@@ -40,6 +40,8 @@ module Transaction::Mergeable
     if note.blank?
       update!(note: typed.note)
     end
+
+    take_tax_answer_from(typed)
   end
 
   private

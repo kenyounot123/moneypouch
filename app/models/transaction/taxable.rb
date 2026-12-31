@@ -16,4 +16,14 @@ module Transaction::Taxable
   def forget_tax_answer
     update!(tax_label: nil, left_out_of_taxes: false)
   end
+
+  def take_tax_answer_from(other)
+    if tax_label.nil?
+      if other.tax_label
+        label_for_taxes(other.tax_label)
+      elsif other.left_out_of_taxes?
+        leave_out_of_taxes
+      end
+    end
+  end
 end
