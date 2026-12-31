@@ -6,6 +6,7 @@
 
   <main class="@container flex min-w-0 flex-1 flex-col gap-7 px-5 py-9 md:px-14"
     <%= tag.attributes data: { controller: "search", search_categories_value: search_categories(@categories, @category_counts), search_accounts_value: search_accounts(@bank_accounts),
+      search_tax_labels_value: search_tax_labels(@tax_labels),
       search_suggestions_url_value: transactions_suggestions_path, search_today_value: Date.current.iso8601 } %>>
     <button type="button" aria-label="Back to top" data-controller="back-to-top" data-action="scroll@window->back-to-top#toggle:passive back-to-top#scroll"
       class="invisible sticky bottom-6 z-20 order-last flex size-9 cursor-pointer items-center justify-center self-end rounded-full border border-primary bg-level-2 text-secondary opacity-0 shadow-control transition-[opacity,visibility] hover:border-(--ring-color-focus) hover:text-primary data-shown:visible data-shown:opacity-100 md:bottom-8">

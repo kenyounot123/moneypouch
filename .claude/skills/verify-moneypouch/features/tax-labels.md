@@ -9,6 +9,7 @@
 - Tag: a labelled row reads `Taxes: <label>`, after the name from `@xl` and in the second line below that. From `@xl` the tag and `Excluded` step aside while the row's actions show, and a long label is cut short.
 - Sheet: the `Taxes` field (`#sheet_taxes`) lists `Not answered`, each label, and `Not for taxes`. A change saves at once and closes the sheet, as a category does. This is the only way to answer below `@xl`.
 - Settings: the `Tax labels` section (`#tax_labels`) renames each label and adds one (`POST /tax_labels`, `PATCH /tax_labels/:id`, `TaxLabelsController`). A taken name reads `<name> is already a tax label.` in `#alert` and changes nothing. There is no delete.
+- Search: `!word` in the Transactions search finds the label `TaxLabel.closest_to` picks: the exact name, else the only label that starts with the word, ignoring case, spaces, and punctuation. The token reads `Taxes: <label>`, several labels mean any of them, and it narrows with every other token. An unknown word carries `No tax label matches “word”.` The popup offers the labels after `!` and for a word that starts one, and Help's search topic lists `!medical`.
 - Merges: `Same transaction` and `Same account` carry the answer to the row that stays. A label beats `Not for taxes`, which beats not answered, and two labels keep the staying row's. A deleted row brought back from a kept copy takes that copy's answer.
 
 ## How to get to it (user POV)

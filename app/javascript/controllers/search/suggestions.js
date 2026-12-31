@@ -25,6 +25,7 @@ const COMPARISONS = [{ marker: ">", token: ">", label: "Over" }, { marker: "<", 
 const GUIDE = [
   { kind: "category", label: "Category", example: "#dining", marker: "#" },
   { kind: "account", label: "Account", example: "in:amex", marker: "in:" },
+  { kind: "tax_label", label: "Tax label", example: "!medical", marker: "!" },
   { kind: "date", label: "Date", example: "@sep  @7d", marker: "@" },
   { kind: "amount", label: "Amount", example: ">50  20..80", marker: ">" },
   { kind: "text", label: "Name or note", example: "coffee" },
@@ -34,6 +35,7 @@ const GUIDE = [
 const MARKERS = [
   [/^#/, (word, context) => categories(word.slice(1), context, true)],
   [/^in:/i, (word, context) => accounts(word.slice(3), context, true)],
+  [/^!/, (word, context) => taxLabels(word.slice(1), context, true)],
   [/^@/, (word, context) => dates(word.slice(1).toLowerCase(), context, true)],
   [/^[<>=$]/, (word) => amounts(word)],
   [/^[?+-]$/, (word) => statuses(word, true)],
@@ -74,6 +76,7 @@ function plain(word, context) {
     ...merchantOptions(text, context),
     ...categories(text, context, false),
     ...accounts(text, context, false),
+    ...taxLabels(text, context, false),
     ...amounts(word),
     ...dates(text, context, false),
     ...statuses(text, false),
@@ -104,6 +107,13 @@ function accounts(text, { accounts }, marked) {
   const named = [...accounts, TYPED_IN].filter((account) => squash(account.name).startsWith(key) || words(account.name).some((word) => word.startsWith(text.toLowerCase())))
   const options = (key || marked ? named : []).map((account) => option("Accounts", "account", account.name, account.token))
   return marked && !options.length ? [typed(`in:${text}`, "account")] : options
+}
+
+function taxLabels(text, { taxLabels }, marked) {
+  const key = squash(text)
+  const named = key || marked ? taxLabels.filter((taxLabel) => squash(taxLabel.name).startsWith(key)) : []
+  const options = named.map((taxLabel) => option("Tax labels", "tax_label", taxLabel.name, taxLabel.token))
+  return marked && !options.length ? [typed(`!${text}`, "tax_label")] : options
 }
 
 function amounts(word) {

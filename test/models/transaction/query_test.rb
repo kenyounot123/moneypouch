@@ -56,6 +56,8 @@ class Transaction::QueryTest < ActiveSupport::TestCase
   test "a token that matches nothing is kept with a sentence saying why" do
     {
       "#nothing" => "No category matches “nothing”.",
+      "!foo" => "No tax label matches “foo”.",
+      "!" => "No tax label matches “”.",
       "#-" => "No category matches “-”.",
       "in:nowhere" => "No account matches “nowhere”.",
       "@whenever" => "“whenever” isn’t a date.",
@@ -65,6 +67,31 @@ class Transaction::QueryTest < ActiveSupport::TestCase
     }.each do |raw, problem|
       assert_equal [ raw, problem ], parse(raw).parts.sole.then { |part| [ part.raw, part.problem ] }
     end
+  end
+
+  test "a tax label token reads as the label it finds" do
+    [ "!side", "!SideWork", "!side-work" ].each do |raw|
+      part = parse(raw).parts.sole
+
+      assert_equal [ :tax_label, "Taxes: Side work", nil ], [ part.kind, part.label, part.problem ], raw
+    end
+  end
+
+  test "!side finds Side work, several labels mean any of them, and a label narrows with a category" do
+    labelled("Desk", tax_labels(:side_work))
+    labelled("Shelter", tax_labels(:donations))
+    labelled("Clinic", tax_labels(:medical), category: @eating_out)
+    labelled("Pharmacy", tax_labels(:medical))
+
+    assert_equal [ "Desk" ], names_for("!side")
+    assert_equal [ "Clinic", "Pharmacy", "Shelter" ], names_for("!medical !donations")
+    assert_equal [ "Clinic" ], names_for("!medical #eatingout")
+  end
+
+  test "an unknown tax label is ignored like any other token that matches nothing" do
+    labelled("Desk", tax_labels(:side_work))
+
+    assert_equal [ "Desk" ], names_for("!side !foo")
   end
 
   test "another user's categories and accounts never match" do
@@ -292,6 +319,10 @@ class Transaction::QueryTest < ActiveSupport::TestCase
 
     def names_for(string)
       scoped(string).order(:name).pluck(:name)
+    end
+
+    def labelled(name, tax_label, **attributes)
+      @user.transactions.create!(name:, amount_in_cents: -500, occurred_on: "2026-10-02", **attributes).label_for_taxes(tax_label)
     end
 
     def seed_transactions

@@ -3,6 +3,8 @@ module Transaction::Taxable
 
   included do
     belongs_to :tax_label, optional: true
+
+    scope :labelled, ->(tax_label) { where(tax_label:) }
   end
 
   def label_for_taxes(tax_label)

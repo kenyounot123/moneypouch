@@ -5,6 +5,7 @@ module TransactionsHelper
     amount: "bg-level-3 text-amount",
     status: "bg-highlight/40 text-primary",
     account: "bg-level-3 text-primary",
+    tax_label: "bg-level-3 text-primary",
     text: "bg-level-3 text-primary"
   }
 
@@ -57,6 +58,10 @@ module TransactionsHelper
 
   def search_accounts(bank_accounts)
     bank_accounts.map { |account| { name: account.full_name, token: Transaction::Query.account_token(account) } }.to_json
+  end
+
+  def search_tax_labels(tax_labels)
+    tax_labels.map { |tax_label| { name: tax_label.name, token: Transaction::Query.tax_label_token(tax_label) } }.to_json
   end
 
   def amount_color(transaction)

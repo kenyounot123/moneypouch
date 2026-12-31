@@ -87,6 +87,23 @@ class Transactions::TaxAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#sheet_taxes option[selected]", text: "Not for taxes"
   end
 
+  test "searching by label lists those rows, and the popup gets every label" do
+    @coffee.label_for_taxes(tax_labels(:side_work))
+
+    get transactions_url(q: "!side")
+
+    assert_select "[data-field=token][data-kind=tax_label]", text: /Taxes: Side work/
+    assert_select "main li[id^=transaction_]", 1
+    assert_select "li#transaction_#{@coffee.id}"
+    assert_select "main[data-search-tax-labels-value*=?]", { name: "Side work", token: "!sidework" }.to_json
+  end
+
+  test "an unknown label says so" do
+    get transactions_url(q: "!foo")
+
+    assert_select "[data-field=token][title=?]", "No tax label matches “foo”."
+  end
+
   test "the list reads the database the same number of times however many rows are labelled" do
     @coffee.label_for_taxes(tax_labels(:medical))
     get transactions_url(month: "2026-10")
