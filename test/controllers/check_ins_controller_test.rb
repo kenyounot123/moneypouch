@@ -113,6 +113,18 @@ class CheckInsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=coming-up-heading] li p", text: "Dec 1"
   end
 
+  test "a January transaction changes nothing on December's page" do
+    [ "2026-10-01", "2026-11-01", "2026-12-01" ].each { |on| add(-210_000, on, "Rent", @food) }
+    get check_in_url("2026-12")
+    before = css_select("main").to_s
+
+    add(-999_900, "2027-01-01", "Rent", @food)
+    add 500_000, "2027-01-02", "Pay"
+    get check_in_url("2026-12")
+
+    assert_equal before, css_select("main").to_s
+  end
+
   test "says so when a month has nothing in it" do
     get check_in_url("2026-12")
 
