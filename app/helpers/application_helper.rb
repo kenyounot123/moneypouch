@@ -1,5 +1,5 @@
 module ApplicationHelper
-  EXAMPLE_COLORS = { amount: "text-amount", money_in: "text-success", date: "text-date", category: "text-category" }.freeze
+  EXAMPLE_COLORS = { amount: "text-amount", money_in: "text-success", date: "text-date", category: "text-category", tax_label: "text-tax" }.freeze
 
   def icon_tag(name, **options)
     tag.span class: class_names("icon icon--#{name}", options.delete(:class)), aria: { hidden: true }, **options

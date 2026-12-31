@@ -7,6 +7,10 @@ module PaletteHelper
     Current.user.categories.alphabetically.pluck(:name)
   end
 
+  def palette_tax_labels
+    Current.user.tax_labels.alphabetically
+  end
+
   def added_transaction
     Current.user.transactions.find_by(id: flash[:added_id])
   end

@@ -9,12 +9,13 @@
           (tag.span(voucher.errors.to_sentence(two_words_connector: " · ", last_word_connector: " · "), class: "inline-block animate-shake text-danger") if shake && !voucher.valid?),
           (tag.span(money_flow(voucher.amount_in_cents), class: [ "font-amount", voucher.money_in? ? "text-success" : "text-secondary" ]) if voucher.amount_in_cents),
           tag.span(voucher.category&.new_record? ? "New category #{voucher.category_name}" : voucher.category_name || "Uncategorized", class: "text-secondary"),
+          (tag.span("Taxes: #{voucher.tax_label.name}", class: "whitespace-nowrap text-secondary") if voucher.tax_label),
           tag.span(relative_date(voucher.occurred_on), class: "text-secondary")
         ].compact, " · " %>
       </p>
     <% end %>
     <p class="hidden flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-tertiary in-[dialog]:flex">
-      <span class="whitespace-nowrap">format: <span class="text-primary">coffee</span> <span class="text-amount">5.50</span> <span class="text-date">@yesterday</span> <span class="text-category">#food</span></span>
+      <span class="sm:whitespace-nowrap">format: <span class="text-primary">coffee</span> <span class="text-amount">5.50</span> <span class="text-date">@yesterday</span> <span class="text-category">#food</span> <span class="text-tax">!medical</span></span>
       <span class="whitespace-nowrap">money in: <span class="text-primary">paycheck</span> <span class="text-success">+2400</span></span>
     </p>
 
@@ -27,6 +28,10 @@
         hint: safe_join([ "For another day, add ", example_tag("yesterday", :date), " or ", example_tag("sep 26", :date) ]) %>
       <%= render "vouchers/reading", label: "Category", read: false, value: voucher_category_value(voucher),
         hint: safe_join([ "Add ", example_tag("#food", :category), " once. The same name gets it next time." ]) %>
+      <% if voucher.tax_label %>
+        <%= render "vouchers/reading", label: "Taxes", read: false, value: tag.span(voucher.tax_label.name, class: "truncate text-tax"),
+          hint: "Counts on the Taxes page" %>
+      <% end %>
       <% if shake && !voucher.valid? %>
         <p class="animate-shake border-t border-secondary pt-3 text-sm text-danger"><%= voucher.errors.to_sentence(two_words_connector: " · ", last_word_connector: " · ") %></p>
       <% end %>

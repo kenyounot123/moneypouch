@@ -17,8 +17,8 @@
 - [trends.md](trends.md). The Trends page: Year at a glance, Recurring charges, Good news, Income, and the two-month empty state.
 - [taxes.md](taxes.md). The Taxes page at `/taxes/2026`: totals by label, Might belong here with Undo, the rows and their sheet, and the check-in's tax step.
 - [check-in.md](check-in.md). A finished month on one page at `/check-in/YYYY-MM`: net, each category against its usual, what is coming up, late bank accounts, and possible duplicates.
-- [voucher.md](voucher.md). How typed shorthand becomes a name, amount, date, and category.
-- [composer.md](composer.md). The ⌘K palette, preview, add and undo, Tab completion, `#` list, `@` calendar, with their handles, lane recipes, and perf budgets.
+- [voucher.md](voucher.md). How typed shorthand becomes a name, amount, date, category, and tax label.
+- [composer.md](composer.md). The ⌘K palette, preview, add and undo, Tab completion, `#` list, `!` list, `@` calendar, with their handles, lane recipes, and perf budgets.
 - [bank-sync.md](bank-sync.md). Connect SimpleFIN in Settings, pick accounts, sync, Disconnect, the bank icon and marker on rows, the category picker, rules, and the review page with possible duplicates.
 - [import.md](import.md). Import a CSV or xlsx file: the Import page and its drop zone, the Columns grid, the Categories step with its tally, Import, the latest import's Undo, and the empty Overview's ways in.
 - [download.md](download.md). Download CSV on the Settings page and what Import reads back.

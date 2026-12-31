@@ -6,7 +6,7 @@ const KEYMAP = {
   none: {
     Tab: "complete",
   },
-  category: {
+  list: {
     ArrowDown: "nextOption",
     ArrowUp: "previousOption",
     Tab: "pickOption",
@@ -48,15 +48,16 @@ const MARKS = {
   money_in: "text-success",
   date: "text-date",
   category: "text-category",
+  tax_label: "text-tax",
 }
 const POPUP_SIZES = {
-  category: ["w-56", "popup-visible-options"],
+  list: ["w-56", "popup-visible-options"],
   calendar: ["w-[264px]"],
 }
 
 export default class extends Controller {
   static targets = ["field", "mirror", "row", "popup", "failure"]
-  static values = { voucherUrl: String, categories: Array, today: String }
+  static values = { voucherUrl: String, categories: Array, taxLabels: Array, today: String }
 
   initialize() {
     this.pointer = new Pointer()
@@ -192,7 +193,7 @@ export default class extends Controller {
   }
 
   pick(item) {
-    this.replaceWord(this.popup.word, `#${item.name}`)
+    this.replaceWord(this.popup.word, item.token)
   }
 
   pickOptionOrAdd() {
@@ -201,7 +202,7 @@ export default class extends Controller {
 
   optionTypedInFull() {
     const { items, index, word } = this.popup
-    return this.caretEnds(word) && items[index].name.toLowerCase() === word.text.slice(1).toLowerCase()
+    return this.caretEnds(word) && items[index].token.toLowerCase() === word.text.toLowerCase()
   }
 
   completeOrPickTyped() {
@@ -288,23 +289,32 @@ export default class extends Controller {
     if (wordKey(word) !== this.dismissed) this.dismissed = null
     if (this.dismissed) return null
     const previous = this.popup
-    if (word.text.startsWith("#")) return this.categoryPopup(word, previous?.kind === "category" ? previous : null)
     if (date) return this.calendarPopup(word, previous?.kind === "calendar" ? previous : null)
+    const previousList = previous?.marker === word.text[0] ? previous : null
+    if (word.text.startsWith("#")) return this.categoryPopup(word, previousList)
+    if (word.text.startsWith("!")) return this.listPopup(word, this.taxLabelsValue, previousList)
     return null
   }
 
   categoryPopup(word, previous) {
-    const query = word.text.slice(1).toLowerCase()
+    const typed = word.text.slice(1)
     const row = this.hasRowTarget ? this.rowTarget.dataset : {}
-    const fresh = !query && row.shorthand === this.fieldTarget.value
+    const fresh = !typed && row.shorthand === this.fieldTarget.value
     const inferred = fresh ? row.inferredCategory ?? null : previous ? previous.inferred : row.inferredCategory
     const names = [inferred, ...this.categoriesValue.filter((name) => name !== inferred)].filter(Boolean)
-    const items = names.filter((name) => name.toLowerCase().startsWith(query)).map((name) => ({ name }))
-    if (query && !names.some((name) => name.toLowerCase() === query)) items.push({ name: word.text.slice(1), isNew: true })
-    if (!items.length) return null
+    const items = names.map((name) => ({ name, token: `#${name}` }))
+    if (typed && !names.some((name) => name.toLowerCase() === typed.toLowerCase())) items.push({ name: typed, token: word.text, isNew: true })
+    const popup = this.listPopup(word, items, previous)
+    return popup && { ...popup, inferred }
+  }
 
-    const index = previous?.word.text === word.text ? Math.min(previous.index, items.length - 1) : 0
-    return { kind: "category", word, items, index, inferred }
+  listPopup(word, items, previous) {
+    const prefix = word.text.toLowerCase()
+    const matches = items.filter((item) => item.token.toLowerCase().startsWith(prefix))
+    if (!matches.length) return null
+
+    const index = previous?.word.text === word.text ? Math.min(previous.index, matches.length - 1) : 0
+    return { kind: "list", marker: word.text[0], word, items: matches, index }
   }
 
   calendarPopup(word, previous) {
@@ -346,13 +356,13 @@ export default class extends Controller {
 
     popup.classList.remove(...Object.values(POPUP_SIZES).flat())
     popup.classList.add(...POPUP_SIZES[this.popup.kind])
-    const activeId = this.popup.kind === "category" ? this.renderCategory() : this.renderCalendar()
+    const activeId = this.popup.kind === "list" ? this.renderList() : this.renderCalendar()
     field.setAttribute("aria-activedescendant", activeId)
     this.place(this.popup.word)
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" })
   }
 
-  renderCategory() {
+  renderList() {
     const popup = this.popupTarget
     popup.setAttribute("role", "listbox")
     popup.replaceChildren(...this.popup.items.map((item, index) => this.option(item, index)))
