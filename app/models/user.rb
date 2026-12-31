@@ -171,8 +171,8 @@ class User < ApplicationRecord
     rules.find { |rule| rule.matches?(name) }
   end
 
-  def possible_duplicates
-    Transaction::Duplicates.new(self)
+  def possible_duplicates(through: nil)
+    Transaction::Duplicates.new(self, through:)
   end
 
   def merge_duplicate(transaction_id, bank_transaction_ids)

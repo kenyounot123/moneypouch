@@ -64,7 +64,7 @@ class CheckIn
   def mostly
     if difference && !CheckIn.about_usual?(difference)
       direction = difference <=> 0
-      largest = lines.select(&:category).max_by { |line| line.over_usual * direction }
+      largest = against_usual.select(&:category).max_by { |line| line.over_usual * direction }
 
       if largest && largest.over_usual * direction * 2 >= difference.abs
         largest.category
@@ -73,8 +73,7 @@ class CheckIn
   end
 
   def lines
-    @lines ||= trends.spending_lines
-      .map { |line| Line.new(category: line.category, spent: line.series.fetch(trends.current), usual: line.usual&.nonzero?) }
+    @lines ||= against_usual
       .select { |line| line.spent.positive? }
       .sort_by { |line| [ line.category ? 0 : 1, -line.spent, line.label.downcase ] }
   end
@@ -96,10 +95,16 @@ class CheckIn
   end
 
   def possible_duplicates_count
-    @user.possible_duplicates.count_in(month.range)
+    @user.possible_duplicates(through: month.range.end).count_in(month.range)
   end
 
   private
+    def against_usual
+      @against_usual ||= trends.spending_lines.map do |line|
+        Line.new(category: line.category, spent: line.series.fetch(trends.current), usual: line.usual&.nonzero?)
+      end
+    end
+
     def total
       @total ||= Summary.new(@user.transactions, month).total(month)
     end

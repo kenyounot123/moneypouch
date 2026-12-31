@@ -63,6 +63,22 @@ class CheckInTest < ActiveSupport::TestCase
     assert_equal [ 2_500, nil ], check_in_for("2026-12").then { |check_in| [ check_in.difference, check_in.mostly ] }
   end
 
+  test "names a category that had nothing this month when it moved the most" do
+    travel = @user.categories.create!(name: "Travel")
+    [ "2026-10", "2026-11" ].each do |month|
+      add(-90_000, "#{month}-05", "Trip", travel)
+      add(-60_000, "#{month}-06", "Food", @food)
+      add(-10_000, "#{month}-07", "Pets", @pets)
+    end
+    add(-10_000, "2026-12-06", "Food", @food)
+    add(-110_000, "2026-12-07", "Vet", @pets)
+
+    check_in = check_in_for("2026-12")
+
+    assert_equal [ -40_000, "Travel" ], [ check_in.difference, check_in.mostly.name ]
+    assert_equal [ "Pets", "Food" ], check_in.lines.map(&:label)
+  end
+
   test "names no category when none makes up half the difference" do
     bills, fun = [ "Bills", "Fun" ].map { |name| @user.categories.create!(name:) }
     [ "2026-10", "2026-11" ].each do |month|
@@ -93,6 +109,15 @@ class CheckInTest < ActiveSupport::TestCase
     assert_equal [ 0, 1 ], [ check_in_for("2026-11"), check_in_for("2026-12") ].map(&:possible_duplicates_count)
   end
 
+  test "keeps a month's possible duplicate when a closer bank row arrives the month after" do
+    add_possible_duplicate typed_on: "2026-12-30", bank_on: "2026-12-27", cents: -1_234
+    assert_equal 1, check_in_for("2026-12").possible_duplicates_count
+
+    add_bank_row bank_on: "2027-01-01", cents: -1_234
+
+    assert_equal 1, check_in_for("2026-12").possible_duplicates_count
+  end
+
   private
     def check_in_for(month)
       CheckIn.new(@user, Period.month(month, today: Date.current))
@@ -103,11 +128,15 @@ class CheckInTest < ActiveSupport::TestCase
     end
 
     def add_possible_duplicate(typed_on:, bank_on:, cents:)
+      add_bank_row(bank_on:, cents:)
+      add(cents, typed_on, "Typed #{cents}")
+    end
+
+    def add_bank_row(bank_on:, cents:)
       access = @user.simplefin_access || @user.create_simplefin_access!(status: :active)
       account = access.bank_accounts.find_or_create_by!(external_id: "checking") { |new| new.assign_attributes(name: "Checking", currency: "USD") }
       sync = access.syncs.create!(finished_at: Time.current)
       row = add(cents, bank_on, "BANK ROW #{cents}")
-      account.bank_transactions.create!(simplefin_sync: sync, transaction_id: row.id, external_id: "row#{cents}", amount_in_cents: cents, occurred_on: bank_on, description: "BANK ROW", name_key: "bank row #{cents}")
-      add(cents, typed_on, "Typed #{cents}")
+      account.bank_transactions.create!(simplefin_sync: sync, transaction_id: row.id, external_id: "row#{cents} #{bank_on}", amount_in_cents: cents, occurred_on: bank_on, description: "BANK ROW", name_key: "bank row #{cents}")
     end
 end
