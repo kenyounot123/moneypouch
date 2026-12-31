@@ -1,6 +1,10 @@
 class CheckIn
   ABOUT_USUAL_CENTS = 2_500
 
+  def self.table_name_prefix
+    "check_in_"
+  end
+
   Line = Data.define(:category, :spent, :usual) do
     def label
       category&.name || "Uncategorized"
