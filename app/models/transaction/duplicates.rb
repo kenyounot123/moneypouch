@@ -24,6 +24,10 @@ class Transaction::Duplicates
     matches.empty?
   end
 
+  def count_in(dates)
+    matches.count { |match| dates.cover?(match.last_on) }
+  end
+
   def between(transaction_id, bank_transaction_ids)
     duplicates_from(matches.select { |match| match.between?(transaction_id, bank_transaction_ids) }).first
   end

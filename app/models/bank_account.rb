@@ -1,5 +1,5 @@
 class BankAccount < ApplicationRecord
-  include Relinkable
+  include Relinkable, Reporting
 
   belongs_to :simplefin_access, class_name: "Simplefin::Access"
   belongs_to :user, default: -> { simplefin_access.user }

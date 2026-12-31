@@ -3,6 +3,10 @@ class Transaction::Duplicates::Match < Data.define(:typed, :bank_rows)
     [ bank_rows.size, bank_rows.sum { |bank_row| bank_row.days_from(typed) }, *ids ]
   end
 
+  def last_on
+    [ typed, *bank_rows ].map(&:occurred_on).max
+  end
+
   def ids
     [ typed.id, *bank_rows.map(&:id) ]
   end

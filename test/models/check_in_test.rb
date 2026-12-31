@@ -1,0 +1,113 @@
+require "test_helper"
+
+class CheckInTest < ActiveSupport::TestCase
+  setup do
+    travel_to Time.utc(2027, 1, 2, 18)
+    @user = users(:one)
+    @user.transactions.destroy_all
+    @food = categories(:food)
+    @pets = @user.categories.create!(name: "Pets")
+  end
+
+  test "totals the month the way the Overview does, and takes a refund-heavy category's refund off the total without a line" do
+    add 500_000, "2026-12-01", "Pay"
+    add(-200_000, "2026-12-02", "Dinner", @food)
+    add(-3_000, "2026-12-03", "Collar", @pets)
+    add 10_000, "2026-12-04", "Vet refund", @pets
+    add(-4_000, "2026-12-05", "Mystery")
+    add(-9_000, "2026-12-06", "Reimbursed", @food)
+    @user.transactions.last.exclude
+
+    check_in = check_in_for("2026-12")
+
+    assert_equal [ 500_000, 197_000, 303_000 ], [ check_in.income, check_in.spent, check_in.net ]
+    assert_equal [ [ "Food", 200_000 ], [ "Uncategorized", 4_000 ] ], check_in.lines.map { |line| [ line.label, line.spent ] }
+  end
+
+  test "usual is the median month of the six before, leaving out the months before the first transaction" do
+    add(-300_000, "2026-10-10", "Rent", @food)
+    assert_nil check_in_for("2026-12").usual_spent
+
+    add(-310_000, "2026-11-10", "Rent", @food)
+
+    assert_equal 305_000, check_in_for("2026-12").usual_spent
+    add(-1_000, "2026-12-10", "Rent", @food)
+    assert_equal 305_000, check_in_for("2026-12").lines.sole.usual
+    assert_equal 305_000, Category::Usage.new(@user, Category::Span.from({ month: "2026-12" }, today: Date.current)).usual(@food)
+  end
+
+  test "usual is taken over whole months, not added up from each category's usual" do
+    { "2026-09" => [ 100_000, 0 ], "2026-10" => [ 0, 100_000 ], "2026-11" => [ 100_000, 0 ] }.each do |month, (food, pets)|
+      add(-food, "#{month}-10", "Food", @food) if food.positive?
+      add(-pets, "#{month}-10", "Pets", @pets) if pets.positive?
+    end
+    add(-100_000, "2026-12-10", "Food", @food)
+
+    check_in = check_in_for("2026-12")
+
+    assert_equal [ 100_000, 0 ], [ check_in.usual_spent, check_in.difference ]
+  end
+
+  test "names the category that makes up at least half the difference, and none within $25 of usual" do
+    [ "2026-10", "2026-11" ].each do |month|
+      add(-20_000, "#{month}-10", "Food", @food)
+      add(-6_000, "#{month}-11", "Pets", @pets)
+    end
+    add(-20_000, "2026-12-10", "Food", @food)
+    add(-48_600, "2026-12-11", "Vet", @pets)
+
+    assert_equal [ 42_600, "Pets" ], check_in_for("2026-12").then { |check_in| [ check_in.difference, check_in.mostly.name ] }
+
+    @user.transactions.find_by!(name: "Vet").update!(amount_in_cents: -8_500)
+
+    assert_equal [ 2_500, nil ], check_in_for("2026-12").then { |check_in| [ check_in.difference, check_in.mostly ] }
+  end
+
+  test "names no category when none makes up half the difference" do
+    bills, fun = [ "Bills", "Fun" ].map { |name| @user.categories.create!(name:) }
+    [ "2026-10", "2026-11" ].each do |month|
+      [ @food, @pets, bills, fun ].each { |category| add(-10_000, "#{month}-10", category.name, category) }
+    end
+    [ @food, @pets, bills, fun ].each { |category| add(-6_000, "2026-12-10", category.name, category) }
+
+    assert_equal [ -16_000, nil ], check_in_for("2026-12").then { |check_in| [ check_in.difference, check_in.mostly ] }
+  end
+
+  test "lists every recurring charge by its date after the month, reading nothing later" do
+    { "Rent" => [ 1, -200_000 ], "Gym" => [ 25, -4_000 ], "Netflix" => [ 21, -1_500 ], "Water" => [ 28, -5_000 ] }.each do |name, (day, cents)|
+      [ 10, 11, 12 ].each { |month| add(cents, "2026-#{month}-#{format("%02d", day)}", name) }
+    end
+    add(-9_999, "2027-01-01", "Rent")
+
+    check_in = check_in_for("2026-12")
+
+    assert_equal [ [ "Rent", Date.new(2027, 1, 1) ], [ "Netflix", Date.new(2027, 1, 21) ], [ "Gym", Date.new(2027, 1, 25) ], [ "Water", Date.new(2027, 1, 28) ] ],
+      check_in.coming_up.map { |charge| [ charge.name, check_in.due_on(charge) ] }
+    assert_equal [ 210_500, 200_000 ], [ check_in.coming_up_total, check_in.coming_up.first.amount ]
+  end
+
+  test "counts a possible duplicate only in the month of its latest transaction" do
+    add_possible_duplicate typed_on: "2026-11-30", bank_on: "2026-12-01", cents: -1_234
+    add_possible_duplicate typed_on: "2026-12-31", bank_on: "2027-01-01", cents: -5_678
+
+    assert_equal [ 0, 1 ], [ check_in_for("2026-11"), check_in_for("2026-12") ].map(&:possible_duplicates_count)
+  end
+
+  private
+    def check_in_for(month)
+      CheckIn.new(@user, Period.month(month, today: Date.current))
+    end
+
+    def add(cents, occurred_on, name, category = nil)
+      @user.transactions.create!(name:, amount_in_cents: cents, occurred_on:, category:)
+    end
+
+    def add_possible_duplicate(typed_on:, bank_on:, cents:)
+      access = @user.simplefin_access || @user.create_simplefin_access!(status: :active)
+      account = access.bank_accounts.find_or_create_by!(external_id: "checking") { |new| new.assign_attributes(name: "Checking", currency: "USD") }
+      sync = access.syncs.create!(finished_at: Time.current)
+      row = add(cents, bank_on, "BANK ROW #{cents}")
+      account.bank_transactions.create!(simplefin_sync: sync, transaction_id: row.id, external_id: "row#{cents}", amount_in_cents: cents, occurred_on: bank_on, description: "BANK ROW", name_key: "bank row #{cents}")
+      add(cents, typed_on, "Typed #{cents}")
+    end
+end

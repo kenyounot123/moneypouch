@@ -102,7 +102,11 @@ class Trends
   end
 
   def coming_up
-    recurring.sort_by { |charge| [ charge.next_on(today), -charge.amount, charge.name.downcase ] }.first(COMING_UP)
+    upcoming(today).first(COMING_UP)
+  end
+
+  def upcoming(from)
+    recurring.sort_by { |charge| [ charge.next_on(from), -charge.amount, charge.name.downcase ] }
   end
 
   def sources
