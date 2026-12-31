@@ -127,6 +127,31 @@ class Simplefin::AccessTest < ActiveSupport::TestCase
     assert access.syncable?
   end
 
+  test "every try counts toward the day's 20, and the next sync waits for enough to pass" do
+    access = connect_simplefin
+    access.syncs.create!(finished_at: Time.current, attempts: 5)
+    first_at = Time.current
+    travel 1.hour
+    3.times { access.syncs.create!(finished_at: Time.current, attempts: 5) }
+
+    assert_not access.syncable?
+    assert_equal first_at + 1.day, access.next_sync_at
+
+    travel_to access.next_sync_at + 1.second
+    assert access.syncable?
+  end
+
+  test "a waiting sync stops trying at the day's 20" do
+    access = connect_simplefin
+    access.update!(status: :active)
+    19.times { access.syncs.create!(finished_at: Time.current) }
+    stub_simplefin_not_ready
+
+    perform_enqueued_jobs { access.sync_later }
+
+    assert_equal [ "not_ready", 1 ], access.syncs.last.values_at(:failure, :attempts)
+  end
+
   test "past the day's allowance sync_later starts nothing" do
     access = connect_simplefin
     20.times { access.syncs.create!(finished_at: Time.current) }

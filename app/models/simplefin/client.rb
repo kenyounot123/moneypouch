@@ -55,9 +55,11 @@ class Simplefin::Client
     when Net::HTTPForbidden
       raise Simplefin::AccessRevoked
     else
-      raise Simplefin::Unavailable, UNREACHABLE
+      log_failed_answer(response)
+      raise failed_answer_error(response, url), UNREACHABLE
     end
-  rescue JSON::ParserError, *NETWORK_ERRORS
+  rescue JSON::ParserError, *NETWORK_ERRORS => error
+    Rails.logger.warn "SimpleFIN request failed: #{error.class}"
     raise Simplefin::Unavailable, UNREACHABLE
   end
 
@@ -74,6 +76,39 @@ class Simplefin::Client
         url.path = "#{@access_url.path}/accounts"
         url.query = URI.encode_www_form({ "version" => 2, "start-date" => since&.to_i, "balances-only" => (1 if balances_only) }.compact)
       end
+    end
+
+    def failed_answer_error(response, url)
+      if still_gathering?(response, url)
+        Simplefin::NotReady
+      else
+        Simplefin::Unavailable
+      end
+    end
+
+    def still_gathering?(response, url)
+      response.is_a?(Net::HTTPTemporaryRedirect) && redirects_to?(response, url)
+    end
+
+    def redirects_to?(response, url)
+      target = URI.join(url, response["location"].to_s)
+      [ target.scheme, target.host, target.port, target.path ] == [ url.scheme, url.host, url.port, url.path ]
+    rescue URI::Error
+      false
+    end
+
+    def log_failed_answer(response)
+      Rails.logger.warn "SimpleFIN answered #{[ response.code, api_message(response) ].compact.join(": ")}"
+    end
+
+    def api_message(response)
+      body = JSON.parse(response.body.to_s)
+
+      if body.is_a?(Hash)
+        Array(body["x-api-message"]).join(" ").presence
+      end
+    rescue JSON::ParserError
+      nil
     end
 
     def parse_accounts(body)

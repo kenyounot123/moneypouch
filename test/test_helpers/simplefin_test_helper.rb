@@ -16,6 +16,14 @@ module SimplefinTestHelper
       .to_return(status:, body: body || simplefin_fixture(fixture))
   end
 
+  def stub_simplefin_not_ready
+    stub_request(:get, ACCOUNTS_URL)
+      .with(basic_auth: %w[ demo secret ])
+      .to_return do |request|
+        { status: 307, headers: { "Location" => request.uri.request_uri }, body: simplefin_fixture("not_ready") }
+      end
+  end
+
   def simplefin_fixture(name)
     file_fixture("simplefin/#{name}.json").read
   end

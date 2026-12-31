@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_032751) do
   create_table "bank_account_former_ids", force: :cascade do |t|
     t.integer "bank_account_id", null: false
     t.integer "simplefin_access_id", null: false
@@ -141,6 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "reviewed_at"
+    t.integer "attempts", default: 1, null: false
     t.index ["access_id", "finished_at"], name: "index_simplefin_syncs_on_access_id_and_finished_at"
     t.index ["access_id"], name: "index_simplefin_syncs_one_running", unique: true, where: "finished_at IS NULL"
   end

@@ -4,6 +4,7 @@ module Simplefin
   class PaymentRequired < Error; end
   class AccessRevoked < Error; end
   class Unavailable < Error; end
+  class NotReady < Unavailable; end
 
   def self.table_name_prefix
     "simplefin_"
