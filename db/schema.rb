@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_224001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_224728) do
   create_table "bank_account_former_ids", force: :cascade do |t|
     t.integer "bank_account_id", null: false
     t.integer "simplefin_access_id", null: false
@@ -172,6 +172,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_224001) do
     t.index ["access_id"], name: "index_simplefin_syncs_one_running", unique: true, where: "finished_at IS NULL"
   end
 
+  create_table "tax_labels", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower(name)", name: "index_tax_labels_on_user_id_and_lower_name", unique: true
+  end
+
   create_table "transactions", force: :cascade do |t|
     t.integer "amount_in_cents", null: false
     t.string "currency", default: "USD", null: false
@@ -188,11 +196,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_224001) do
     t.text "note"
     t.boolean "excluded", default: false, null: false
     t.integer "import_id"
+    t.boolean "left_out_of_taxes", default: false, null: false
+    t.integer "tax_label_id"
     t.index "user_id, lower(name), occurred_on", name: "index_transactions_on_user_id_and_lower_name_kept", where: "discarded_at IS NULL"
     t.index ["import_id"], name: "index_transactions_on_import_id"
     t.index ["user_id", "idempotency_key"], name: "index_transactions_on_user_id_and_idempotency_key", unique: true, where: "idempotency_key IS NOT NULL"
     t.index ["user_id", "occurred_on", "category_id", "amount_in_cents"], name: "index_transactions_on_user_id_and_occurred_on_kept", where: "discarded_at IS NULL"
     t.index ["user_id", "occurred_on"], name: "index_transactions_on_user_id_and_occurred_on"
+    t.index ["user_id", "tax_label_id", "occurred_on"], name: "index_transactions_on_user_id_and_tax_label_id_kept", where: "tax_label_id IS NOT NULL AND discarded_at IS NULL"
+    t.check_constraint "NOT (left_out_of_taxes AND tax_label_id IS NOT NULL)", name: "left_out_of_taxes_has_no_label"
     t.check_constraint "NOT (transfer AND category_id IS NOT NULL)", name: "transfer_has_no_category"
   end
 
@@ -236,7 +248,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_224001) do
   add_foreign_key "sessions", "users"
   add_foreign_key "simplefin_accesses", "users"
   add_foreign_key "simplefin_syncs", "simplefin_accesses", column: "access_id"
+  add_foreign_key "tax_labels", "users"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transactions", "imports", on_delete: :nullify
+  add_foreign_key "transactions", "tax_labels"
   add_foreign_key "transactions", "users"
 end
