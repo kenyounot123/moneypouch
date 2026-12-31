@@ -143,7 +143,7 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
 
     get categories_url(month: "2025-05")
 
-    assert_select "li#category_#{food.id} [data-field=usual]", text: "$30.00"
+    assert_select "li#category_#{food.id} [data-field=usual]", text: "$50.00"
 
     spend "2024-12-05", 8_000, food
     spend "2024-11-05", 8_000, food

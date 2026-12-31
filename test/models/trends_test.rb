@@ -112,7 +112,8 @@ class TrendsTest < ActiveSupport::TestCase
     assert_equal [ 3_500, 90_000 ], [ line.usual, line.series.fetch(period("2026-10")) ]
   end
 
-  test "usual counts months with nothing as zero" do
+  test "usual counts months with nothing since the first transaction as zero" do
+    add 1_000, "2026-04-05", "Pay"
     add(-6_000, "2026-09-10", "Meal", categories(:food))
     add(-8_000, "2026-08-10", "Meal", categories(:food))
 
@@ -122,6 +123,23 @@ class TrendsTest < ActiveSupport::TestCase
     add(-9_000, "2026-06-10", "Meal", categories(:food))
 
     assert_equal 5_000, trends_on(@today).spending_lines.first.usual
+  end
+
+  test "usual leaves out the months before the first transaction" do
+    add(-50_000, "2026-08-10", "Meal", categories(:food))
+    add(-60_000, "2026-09-10", "Meal", categories(:food))
+
+    assert_equal 55_000, trends_on(@today).spending_lines.first.usual
+
+    add 1_000, "2026-07-31", "Pay"
+
+    assert_equal 50_000, trends_on(@today).spending_lines.first.usual
+
+    add(-90_000, "2026-03-10", "Meal", categories(:food))
+    add(-20_000, "2026-06-10", "Meal", categories(:food))
+    add(-40_000, "2026-07-10", "Meal", categories(:food))
+
+    assert_equal 30_000, trends_on(@today).spending_lines.first.usual
   end
 
   test "usual waits for two of the six months to have money" do

@@ -50,8 +50,9 @@ class Trends
   Entry = Data.define(:on, :category_id, :name, :cents)
   private_constant :Entry
 
-  def self.usual(months_before)
-    recent = months_before.last(USUAL_MONTHS).map { |cents| [ cents, 0 ].max }
+  def self.usual(cents_by_month, since:)
+    with_history = cents_by_month.select { |month, _| since && month.range.end >= since }
+    recent = with_history.values.last(USUAL_MONTHS).map { |cents| [ cents, 0 ].max }
 
     if recent.count(&:positive?) >= USUAL_MONTHS_WITH_MONEY
       median(recent)
@@ -209,7 +210,11 @@ class Trends
     end
 
     def usual_of(series)
-      self.class.usual(periods[0...-1].map { |period| series.fetch(period) })
+      self.class.usual(series.except(current), since: first_occurred_on)
+    end
+
+    def first_occurred_on
+      @first_occurred_on ||= @transactions.first_occurred_on
     end
 
     def total_in(all_series, period)

@@ -64,7 +64,29 @@ class Category::UsageTest < ActiveSupport::TestCase
     assert_equal [ 0, 0, 0, nil ], [ @usage.total(lonely), @usage.transactions_count(lonely), @usage.rules_count(lonely), @usage.last_on(lonely) ]
   end
 
+  test "usually leaves out the months before the first transaction, with 2, 3 and 7 months of history" do
+    @user.transactions.destroy_all
+    spend 300_000, "2026-08-10"
+    spend 310_000, "2026-09-10"
+
+    assert_equal 305_000, usage_over(months: "1").usual(categories(:food))
+
+    @user.transactions.create!(name: "Pay", amount_in_cents: 1_000, occurred_on: "2026-07-31")
+
+    assert_equal 300_000, usage_over(months: "1").usual(categories(:food))
+
+    spend 900_000, "2026-03-10"
+    spend 100_000, "2026-06-10"
+    spend 200_000, "2026-07-10"
+
+    assert_equal 150_000, usage_over(months: "1").usual(categories(:food))
+  end
+
   private
+    def spend(cents, occurred_on)
+      @user.transactions.create!(name: "Meal", amount_in_cents: -cents, occurred_on:, category: categories(:food))
+    end
+
     def usage_over(params)
       Category::Usage.new(@user, Category::Span.from(params, today: @today))
     end
