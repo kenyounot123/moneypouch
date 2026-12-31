@@ -17,6 +17,7 @@ class User < ApplicationRecord
   before_destroy :delete_transactions_including_deleted
   has_many :transactions, -> { kept }
   has_many :categories, dependent: :destroy
+  has_many :tax_labels, dependent: :destroy
   has_many :rules, dependent: :destroy
   has_many :imports, dependent: :destroy
   has_many :check_in_answers, class_name: "CheckIn::Answer", dependent: :delete_all
@@ -24,7 +25,7 @@ class User < ApplicationRecord
 
   attribute :seen_version, default: -> { Release.current_version }
 
-  after_create :create_income_category
+  after_create :create_income_category, :create_starter_tax_labels
 
   class << self
     def owner
@@ -204,6 +205,10 @@ class User < ApplicationRecord
 
     def create_income_category
       categories.create!(name: Category::INCOME, income: true)
+    end
+
+    def create_starter_tax_labels
+      tax_labels.add_starters
     end
 
     def remember_once(name, categorization)

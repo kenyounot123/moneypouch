@@ -15,6 +15,12 @@ class User::SandboxTest < ActiveSupport::TestCase
     assert_not users(:one).sandbox?
   end
 
+  test "a new sandbox has the three tax labels" do
+    sandbox = User.create_sandbox
+
+    assert_equal [ "Donations", "Medical", "Side work" ], sandbox.tax_labels.alphabetically.pluck(:name)
+  end
+
   test "a sandbox's sample history is enough to bring up last month" do
     sandbox = User.create_sandbox
 
@@ -65,7 +71,9 @@ class User::SandboxTest < ActiveSupport::TestCase
 
   private
     def fill_every_table_for(user)
-      user.transactions.first.discard
+      labelled = user.transactions.first
+      labelled.label_for_taxes(user.tax_labels.first)
+      labelled.discard
       user.sessions.create!
       user.remember(BankTransaction::Name.new(payee: "Blue Bottle", description: ""), Transaction::Categorization.new(category: user.categories.first))
       user.start_import(import_file("personal.csv"))
