@@ -83,13 +83,13 @@
 
         <% name_class = "h-9 min-w-0 flex-1 rounded-md border border-primary bg-level-2 px-3 text-sm outline-none placeholder:text-tertiary focus:border-(--ring-color-focus)" %>
         <% Current.user.tax_labels.alphabetically.each do |tax_label| %>
-          <%= form_with model: tax_label, class: "flex gap-2" do |form| %>
+          <%= form_with model: tax_label, class: "flex gap-2", data: { turbo_action: "replace" } do |form| %>
             <%= form.text_field :name, id: dom_id(tax_label, :name), aria: { label: "Rename #{tax_label.name}" }, autocomplete: "off", required: true, class: name_class %>
             <%= form.submit "Rename", class: "outline-button w-20 justify-center" %>
           <% end %>
         <% end %>
 
-        <%= form_with url: tax_labels_path, scope: :tax_label, class: "flex gap-2" do |form| %>
+        <%= form_with url: tax_labels_path, scope: :tax_label, class: "flex gap-2", data: { turbo_action: "replace" } do |form| %>
           <%= form.text_field :name, id: "new_tax_label", aria: { label: "New tax label" }, placeholder: "New label", autocomplete: "off", required: true, class: name_class %>
           <%= form.submit "Add", class: "outline-button w-20 justify-center" %>
         <% end %>

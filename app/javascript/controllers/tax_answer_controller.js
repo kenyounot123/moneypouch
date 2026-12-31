@@ -33,8 +33,9 @@ export default class extends Controller {
     items.at((items.indexOf(document.activeElement) + STEPS[event.key]) % items.length).focus()
   }
 
-  choose({ currentTarget }) {
+  choose({ currentTarget, detail }) {
     currentTarget.form.elements._method.value = currentTarget.ariaPressed === "true" ? "delete" : "patch"
+    if (detail > 0) document.activeElement.blur()
   }
 
   pick({ currentTarget: select }) {

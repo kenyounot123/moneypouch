@@ -21,10 +21,10 @@
           <%= excluded_tag class: tag_class %>
         <% end %>
         <% if transaction.tax_label %>
-          <%= tax_tag transaction, class: "#{tag_class} truncate @xl:max-w-32" %>
+          <%= tax_tag transaction, class: "#{tag_class} truncate @xl:max-w-32 @xl:min-w-12 @xl:shrink-[10000]" %>
         <% end %>
         <% if transaction.note %>
-          <button type="button" class="flex min-w-0 cursor-text items-center gap-1.5 text-left text-secondary @xl:block @xl:truncate @xl:text-sm @xl:text-tertiary @xl:hover:text-secondary"
+          <button type="button" class="flex min-w-0 cursor-text items-center gap-1.5 text-left text-secondary @xl:shrink-[100000000] @xl:block @xl:truncate @xl:text-sm @xl:text-tertiary @xl:hover:text-secondary"
             data-note-target="label" data-action="note#open" data-note-text-param="<%= transaction.note %>"><%= icon_tag("note", class: "size-3 text-tertiary @xl:hidden") %><span class="truncate"><%= transaction.note %></span></button>
         <% end %>
       </div>

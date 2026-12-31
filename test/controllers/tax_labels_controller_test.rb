@@ -15,6 +15,14 @@ class TaxLabelsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "Rename and Add stay where the page is, even after arriving at the section's anchor" do
+    get settings_url
+
+    assert_select "section#tax_labels form" do |forms|
+      assert_equal [ "replace" ] * 4, forms.map { |form| form["data-turbo-action"] }
+    end
+  end
+
   test "adds a label" do
     post tax_labels_url, params: { tax_label: { name: "  Childcare " } }
 

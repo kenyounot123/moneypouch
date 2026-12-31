@@ -1,5 +1,5 @@
 <% choice_class = "group/choice flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-left text-sm hover:bg-level-3 focus-visible:bg-level-3" %>
-<div id="tax_menu" popover role="group" aria-label="Taxes" class="anchored-menu w-48! gap-0! p-1! [position-anchor:--tax-menu]"
+<div id="tax_menu" popover role="group" aria-label="Taxes" class="anchored-menu max-h-[min(20rem,45dvh)] w-48! gap-0! p-1! [position-anchor:--tax-menu]"
   data-tax-answer-target="menu" data-action="toggle->tax-answer#focus keydown->tax-answer#step turbo:before-render@document->tax-answer#close">
   <form method="post" class="flex flex-col" data-turbo-frame="_top" data-tax-answer-target="form" data-action="turbo:submit-start->tax-answer#close">
     <input type="hidden" name="_method" value="patch">
