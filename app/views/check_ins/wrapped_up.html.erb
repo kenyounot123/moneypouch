@@ -32,6 +32,9 @@
         <% if @check_in.accounts_behind.any? %>
           <li><%= catching_up_sentence @check_in.accounts_behind, month %></li>
         <% end %>
+        <% if @check_in.tax_folder.count.positive? %>
+          <li><%= pluralize number_with_delimiter(@check_in.tax_folder.count), "transaction" %> in your <%= @check_in.tax_folder.year %> tax folder</li>
+        <% end %>
       </ul>
 
       <% if month.next.current? %>
@@ -41,6 +44,9 @@
       <div class="flex flex-wrap items-center gap-4">
         <%= link_to "Back to Overview", root_path, class: "rounded-md bg-action px-4 py-2 text-button text-on-action hover:brightness-95" %>
         <%= button_to "Open #{wrapped_up_month month} again", check_in_completion_path(month_param(month)), method: :delete, class: "header-button" %>
+        <% if @check_in.tax_folder.count.positive? %>
+          <%= link_to "See your tax folder", tax_path(@check_in.tax_folder.year), class: "header-button" %>
+        <% end %>
       </div>
     </div>
   </main>
