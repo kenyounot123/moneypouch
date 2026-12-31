@@ -25,6 +25,8 @@
 
   <% if limited %>
     <%= render "simplefin/accesses/sync_status", access:, state: :limited, class: "pt-2" %>
+  <% elsif access.waiting? %>
+    <%= render "simplefin/accesses/sync_status", access:, state: :syncing, class: "pt-2" %>
   <% end %>
 
   <ul class="flex flex-col">

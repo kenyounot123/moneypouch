@@ -2,7 +2,7 @@ class Simplefin::Access < ApplicationRecord
   SIMPLEFIN_DAYS_WITH_TODAY = 90
   DAYS_BEFORE_TODAY = SIMPLEFIN_DAYS_WITH_TODAY - 1
   HISTORIES = { "today" => 0, "90_days" => DAYS_BEFORE_TODAY }.freeze
-  SYNCS_PER_DAY = 20
+  TRIES_PER_DAY = 20
   SYNC_EVERY = 23.hours
 
   belongs_to :user
@@ -90,8 +90,12 @@ class Simplefin::Access < ApplicationRecord
     syncs.underway.exists?
   end
 
+  def waiting?
+    syncs.underway.any?(&:waiting?)
+  end
+
   def syncable?
-    syncs.recent(1.day).count < SYNCS_PER_DAY
+    syncs.recent(1.day).attempts_count < TRIES_PER_DAY
   end
 
   def sync_state
@@ -105,7 +109,9 @@ class Simplefin::Access < ApplicationRecord
 
   def next_sync_at
     unless syncable?
-      syncs.order(created_at: :desc).offset(SYNCS_PER_DAY - 1).pick(:created_at) + 1.day
+      tries = 0
+      last_to_expire = syncs.recent(1.day).order(created_at: :desc).find { |sync| (tries += sync.attempts) >= TRIES_PER_DAY }
+      last_to_expire.created_at + 1.day
     end
   end
 
@@ -161,11 +167,17 @@ class Simplefin::Access < ApplicationRecord
         :lapsed
       elsif !syncable?
         :limited
+      elsif not_ready?
+        :not_ready
       elsif unanswered?
         :unanswered
       else
         :synced
       end
+    end
+
+    def not_ready?
+      syncs.finished.last&.not_ready?
     end
 
     def unanswered?

@@ -1,5 +1,6 @@
 class Simplefin::Sync < ApplicationRecord
   STALE_AFTER = 15.minutes
+  RETRY_WAITS = [ 30.seconds, 1.minute, 2.minutes, 4.minutes ].freeze
   UNANSWERED_FAILURES = %w[ unavailable abandoned ].freeze
 
   belongs_to :access
@@ -12,6 +13,10 @@ class Simplefin::Sync < ApplicationRecord
   scope :answered, -> { finished.where(failure: [ nil, "lapsed", "revoked" ]) }
   scope :recent, ->(within) { where(created_at: within.ago..) }
   scope :unreviewed, -> { finished.where(reviewed_at: nil) }
+
+  def self.attempts_count
+    sum(:attempts)
+  end
 
   def self.added_transactions
     Transaction.kept.behind(BankTransaction.unmatched.where(simplefin_sync_id: select(:id)))
@@ -49,6 +54,14 @@ class Simplefin::Sync < ApplicationRecord
     failure == "lapsed"
   end
 
+  def waiting?
+    !finished? && attempts > 1
+  end
+
+  def not_ready?
+    failure == "not_ready"
+  end
+
   def unanswered?
     UNANSWERED_FAILURES.include?(failure)
   end
@@ -66,8 +79,21 @@ class Simplefin::Sync < ApplicationRecord
       finish("lapsed")
     rescue Simplefin::AccessRevoked, ActiveRecord::Encryption::Errors::Decryption
       finish("revoked") { access.revoke }
+    rescue Simplefin::NotReady
+      try_again_later
     rescue Simplefin::Unavailable
       finish("unavailable")
+    end
+
+    def try_again_later
+      wait = RETRY_WAITS[attempts - 1]
+
+      if wait && access.syncable?
+        with_lock { increment!(:attempts) unless finished? }
+        Simplefin::SyncJob.set(wait:).perform_later(self) if waiting?
+      else
+        finish("not_ready")
+      end
     end
 
     def finish(failure = nil)

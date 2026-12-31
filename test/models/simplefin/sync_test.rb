@@ -194,6 +194,53 @@ class Simplefin::SyncTest < ActiveSupport::TestCase
     assert_equal Time.utc(2026, 10, 6, 18), synced_at
   end
 
+  test "a sync SimpleFIN is not ready for waits and adds the transactions once it is" do
+    access, sync = start_sync
+    stub_simplefin_not_ready
+    sync.run_now
+
+    assert access.syncing?
+    assert access.waiting?
+    assert_enqueued_with job: Simplefin::SyncJob, args: [ sync ], at: 30.seconds.from_now
+
+    travel 30.seconds
+    stub_simplefin_accounts
+    sync.run_now
+
+    assert_equal [ 9, nil ], [ access.syncs.added_transactions.count, sync.reload.failure ]
+    assert_not access.waiting?
+  end
+
+  test "a sync gives up after 5 tries, before it counts as stale" do
+    access, sync = start_sync
+    clear_enqueued_jobs
+    stub_simplefin_not_ready
+    started_at = Time.current
+
+    sync.run_now
+    until enqueued_jobs.empty?
+      travel_to Time.zone.parse(enqueued_jobs.shift["scheduled_at"])
+      sync.reload.run_now
+    end
+
+    assert_requested :get, /start-date=/, times: 5
+    assert_equal "not_ready", sync.reload.failure
+    assert_equal :not_ready, access.sync_state
+    assert_operator Time.current - started_at, :<, Simplefin::Sync::STALE_AFTER
+  end
+
+  test "a sync waiting on SimpleFIN stops when the user disconnects" do
+    access, sync = start_sync
+    stub_simplefin_not_ready
+    sync.run_now
+    access.disconnect
+
+    sync.reload.run_now
+
+    assert_requested :get, /start-date=/, times: 1
+    assert_equal "abandoned", sync.reload.failure
+  end
+
   test "SimpleFIN's error reaches each account it names and clears once fixed" do
     access = connect_simplefin
     activate(access)

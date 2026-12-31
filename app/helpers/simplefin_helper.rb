@@ -32,10 +32,11 @@ module SimplefinHelper
     case state
     when :pending then "Connected. Pick the accounts you spend from."
     when :revoked then "SimpleFIN stopped sharing your banks"
-    when :syncing then last_synced_status(access)
+    when :syncing then syncing_status(access)
     when :lapsed then "Your SimpleFIN subscription ended"
-    when :limited then "That's #{Simplefin::Access::SYNCS_PER_DAY} syncs in a day. You can sync again #{sync_again_time access.next_sync_at}"
-    when :unanswered then unanswered_status(access)
+    when :limited then "That's #{Simplefin::Access::TRIES_PER_DAY} tries in a day. You can sync again #{sync_again_time access.next_sync_at}"
+    when :not_ready then failed_status("SimpleFIN isn't ready yet.", access)
+    when :unanswered then failed_status("SimpleFIN didn't answer.", access)
     when :synced then synced_status(access)
     end
   end
@@ -79,10 +80,12 @@ module SimplefinHelper
   end
 
   private
-    def last_synced_status(access)
+    def syncing_status(access)
       synced_at = access.last_synced_at
 
-      if synced_at
+      if access.waiting?
+        "SimpleFIN is still preparing your data"
+      elsif synced_at
         synced_ago synced_at
       end
     end
@@ -107,10 +110,10 @@ module SimplefinHelper
       end
     end
 
-    def unanswered_status(access)
+    def failed_status(problem, access)
       synced_at = access.last_synced_at
 
-      [ "SimpleFIN didn't answer.", ("Last #{synced_ago(synced_at).downcase_first}" if synced_at) ].compact.join(" ")
+      [ problem, ("Last #{synced_ago(synced_at).downcase_first}" if synced_at) ].compact.join(" ")
     end
 
     def sync_again_time(time)

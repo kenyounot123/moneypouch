@@ -76,14 +76,14 @@ class SyncControlTest < ActionDispatch::IntegrationTest
 
     travel 1.hour
     on_both_pages do
-      assert_status "That's 20 syncs in a day. You can sync again tomorrow at 3:40 PM"
+      assert_status "That's 20 tries in a day. You can sync again tomorrow at 3:40 PM"
       assert_select "button[disabled]", text: "Sync now"
       assert_select "form[action=?]", simplefin_sync_path, count: 0
     end
 
     travel 8.hours
     get root_url
-    assert_status "That's 20 syncs in a day. You can sync again at 3:40 PM"
+    assert_status "That's 20 tries in a day. You can sync again at 3:40 PM"
   end
 
   test "Settings says why Sync now is held back after 20 syncs in a day" do
@@ -94,7 +94,7 @@ class SyncControlTest < ActionDispatch::IntegrationTest
 
     get settings_url
 
-    assert_select "#bank_sync [data-field=sync-status]", text: "That's 20 syncs in a day. You can sync again tomorrow at 11:00 AM"
+    assert_select "#bank_sync [data-field=sync-status]", text: "That's 20 tries in a day. You can sync again tomorrow at 11:00 AM"
     assert_select "#bank_sync button[disabled]", text: "Sync now"
     assert_select "form[action=?]", simplefin_sync_path, count: 0
   end
@@ -116,6 +116,32 @@ class SyncControlTest < ActionDispatch::IntegrationTest
     on_both_pages do
       assert_status "SimpleFIN didn't answer. Last synced 14 hr ago"
       assert_select "form[action=?][data-turbo-frame=_top] button", simplefin_sync_path, text: "Sync now"
+    end
+  end
+
+  test "a sync waiting on SimpleFIN says so everywhere and cannot be started again" do
+    access = connected
+    travel 14.hours
+    access.syncs.create!(attempts: 2)
+
+    on_both_pages do
+      assert_status "SimpleFIN is still preparing your data"
+      assert_select "button[disabled]", text: "Syncing…"
+    end
+
+    get settings_url
+    assert_select "#bank_sync [data-field=sync-status]", text: "SimpleFIN is still preparing your data"
+    assert_select "#bank_sync button[disabled]", text: "Syncing…"
+  end
+
+  test "a sync SimpleFIN was never ready for says so with the last one that worked" do
+    access = connected
+    travel 14.hours
+    access.syncs.create!(finished_at: Time.current, failure: "not_ready", attempts: 5)
+
+    on_both_pages do
+      assert_status "SimpleFIN isn't ready yet. Last synced 14 hr ago"
+      assert_select "form[action=?] button", simplefin_sync_path, text: "Sync now"
     end
   end
 

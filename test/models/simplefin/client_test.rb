@@ -102,6 +102,30 @@ class Simplefin::ClientTest < ActiveSupport::TestCase
     end
   end
 
+  test "accounts sent back to the same address are not ready" do
+    stub_simplefin_not_ready
+
+    assert_raises(Simplefin::NotReady) { client.accounts(since: Time.utc(2026, 10, 1)) }
+  end
+
+  test "accounts sent to another address are unavailable, and the login is not sent there" do
+    stub_request(:get, ACCOUNTS_URL).to_return(status: 307, headers: { "Location" => "https://elsewhere.example/accounts" })
+
+    assert_raises(Simplefin::Unavailable) { client.accounts(since: Time.utc(2026, 10, 1)) }
+    assert_not_requested :any, /elsewhere\.example/
+  end
+
+  test "a failed answer is logged with its status and message, never the login" do
+    stub_simplefin_not_ready
+    not_ready = logged { client.accounts(since: Time.utc(2026, 10, 1)) }
+    stub_request(:get, ACCOUNTS_URL).to_timeout
+    timeout = logged { client.accounts(since: Time.utc(2026, 10, 1)) }
+
+    assert_includes not_ready, "SimpleFIN answered 307: Response not ready yet."
+    assert_includes timeout, "SimpleFIN request failed: Net::OpenTimeout"
+    assert_no_match(/secret/, not_ready + timeout)
+  end
+
   test "accounts treats a body that is not JSON as unavailable" do
     stub_simplefin_accounts(body: "<html>maintenance</html>")
 
@@ -131,5 +155,14 @@ class Simplefin::ClientTest < ActiveSupport::TestCase
   private
     def client
       Simplefin::Client.new(ACCESS_URL)
+    end
+
+    def logged
+      log = StringIO.new
+      logger, Rails.logger = Rails.logger, Logger.new(log)
+      assert_raises(Simplefin::Unavailable) { yield }
+      log.string
+    ensure
+      Rails.logger = logger
     end
 end
