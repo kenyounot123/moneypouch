@@ -586,30 +586,34 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a bank-added row can be edited and its bank name is untouched" do
-    activate(connect_simplefin)
-    transaction = Transaction.find(BankTransaction.unmatched.find_by!(amount_in_cents: -13_550).transaction_id)
-    bank_transaction = transaction.bank_transaction
-    key = bank_transaction.name_key
+    travel_to Time.utc(2026, 10, 13, 12) do
+      activate(connect_simplefin)
+      transaction = Transaction.find(BankTransaction.unmatched.find_by!(amount_in_cents: -13_550).transaction_id)
+      bank_transaction = transaction.bank_transaction
+      key = bank_transaction.name_key
 
-    patch transaction_url(transaction), params: { transaction: { name: "Costco run", amount: "140", occurred_on: transaction.occurred_on.iso8601, note: "" } }
+      patch transaction_url(transaction), params: { transaction: { name: "Costco run", amount: "140", occurred_on: transaction.occurred_on.iso8601, note: "" } }
 
-    assert_response :see_other
-    assert_equal [ "Costco run", -14_000 ], [ transaction.reload.name, transaction.amount_in_cents ]
-    assert_equal key, bank_transaction.reload.name_key
-    assert_includes users(:one).transactions_named(key), transaction
+      assert_response :see_other
+      assert_equal [ "Costco run", -14_000 ], [ transaction.reload.name, transaction.amount_in_cents ]
+      assert_equal key, bank_transaction.reload.name_key
+      assert_includes users(:one).transactions_named(key), transaction
+    end
   end
 
   test "a renamed bank row still takes the rule made from its bank name" do
-    activate(connect_simplefin)
-    user = users(:one)
-    transaction = Transaction.find(BankTransaction.unmatched.find_by!(amount_in_cents: -13_550).transaction_id)
-    bank_name = transaction.bank_transaction_name
+    travel_to Time.utc(2026, 10, 13, 12) do
+      activate(connect_simplefin)
+      user = users(:one)
+      transaction = Transaction.find(BankTransaction.unmatched.find_by!(amount_in_cents: -13_550).transaction_id)
+      bank_name = transaction.bank_transaction_name
 
-    patch transaction_url(transaction), params: { transaction: { name: "Costco run", amount: "135.50", occurred_on: transaction.occurred_on.iso8601, note: "" } }
-    user.remember(bank_name, Transaction::Categorization.new(category: categories(:food)))
+      patch transaction_url(transaction), params: { transaction: { name: "Costco run", amount: "135.50", occurred_on: transaction.occurred_on.iso8601, note: "" } }
+      user.remember(bank_name, Transaction::Categorization.new(category: categories(:food)))
 
-    assert_equal categories(:food), transaction.reload.category
-    assert transaction.offers_rule? == false
+      assert_equal categories(:food), transaction.reload.category
+      assert transaction.offers_rule? == false
+    end
   end
 
   test "another user's sheet is not found" do
