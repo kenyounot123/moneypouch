@@ -27,6 +27,40 @@ module CheckInsHelper
     end
   end
 
+  def wrapped_up_month(month)
+    if month.next.current?
+      month_name month
+    else
+      check_in_month month
+    end
+  end
+
+  def worth_a_look_sentence(count)
+    if count.zero?
+      "Nothing left to look at."
+    else
+      "#{pluralize count, "thing"} worth a look."
+    end
+  end
+
+  def still_to_cancel_sentence(charges)
+    "Still to cancel: #{charges.map(&:name).to_sentence}, #{money charges.sum(&:amount_in_cents)} a month"
+  end
+
+  def catching_up_sentence(bank_accounts, month)
+    names = bank_accounts.map(&:full_name).to_sentence
+
+    if bank_accounts.one?
+      "#{names} hasn't caught up yet. Open #{month_name month} again when it has."
+    else
+      "#{names} haven't caught up yet. Open #{month_name month} again when they have."
+    end
+  end
+
+  def next_check_in_sentence(month)
+    "Your #{month_name month.next} check-in will be on the Overview on #{month.next.range.end.tomorrow.strftime("%B %-d")}."
+  end
+
   def usual_sentence(check_in)
     difference = check_in.difference
 

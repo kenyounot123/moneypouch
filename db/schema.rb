@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_222754) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_224001) do
   create_table "bank_account_former_ids", force: :cascade do |t|
     t.integer "bank_account_id", null: false
     t.integer "simplefin_access_id", null: false
@@ -92,6 +92,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_222754) do
     t.check_constraint "amount_in_cents > 0", name: "answer_amount_is_positive"
     t.check_constraint "kind IN ('charged_again', 'new_monthly_charge', 'price_increase', 'large_purchase')", name: "answer_kind_is_known"
     t.check_constraint "month = date(month, 'start of month')", name: "answer_month_is_a_first_day"
+  end
+
+  create_table "check_in_completions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.date "month", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "month"], name: "index_check_in_completions_one_per_month", unique: true
+    t.check_constraint "month = date(month, 'start of month')", name: "completion_month_is_a_first_day"
   end
 
   create_table "duplicate_answers", force: :cascade do |t|
@@ -218,6 +227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_222754) do
   add_foreign_key "categories", "imports", on_delete: :nullify
   add_foreign_key "categories", "users"
   add_foreign_key "check_in_answers", "users"
+  add_foreign_key "check_in_completions", "users"
   add_foreign_key "duplicate_answers", "bank_transactions", on_delete: :cascade
   add_foreign_key "duplicate_answers", "transactions", column: "typed_transaction_id", on_delete: :cascade
   add_foreign_key "imports", "users"

@@ -1,0 +1,14 @@
+<%# herb:disable html-aria-role-must-be-valid 1 %>
+<div class="flex items-center gap-4">
+  <% unless check_in.empty? %>
+    <div class="flex w-40 min-w-0 gap-0.5" role="meter" aria-label="Looked at"
+      aria-valuemin="0" aria-valuemax="<%= check_in.step_count %>" aria-valuenow="<%= check_in.looked_at_count %>">
+      <% check_in.step_count.times do |index| %>
+        <div class="h-2.5 flex-1 rounded-[2px] <%= index < check_in.looked_at_count ? "bg-data" : "bg-data-track" %>"></div>
+      <% end %>
+    </div>
+    <p class="text-sm whitespace-nowrap text-tertiary"><%= check_in.looked_at_count %> of <%= check_in.step_count %> looked at</p>
+  <% end %>
+  <%= button_to "Done", check_in_completion_path(month_param(check_in.month)),
+    class: "cursor-pointer rounded-md bg-action px-4 py-2 text-button text-on-action hover:brightness-95" %>
+</div>

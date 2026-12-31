@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   resource :trends, only: :show
   resources :check_ins, path: "check-in", param: :month, only: :show do
     resources :answers, only: %i[ create destroy ], module: :check_ins
+    resource :completion, only: %i[ create destroy ], module: :check_ins
   end
   resources :imports, only: %i[ new create destroy ] do
     scope module: :imports do

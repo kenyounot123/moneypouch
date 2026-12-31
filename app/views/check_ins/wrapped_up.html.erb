@@ -1,0 +1,47 @@
+<% month = @check_in.month %>
+<% content_for :title, "#{check_in_month month} check-in" %>
+<%= turbo_stream_from Current.user, :transactions %>
+
+<div class="flex min-h-dvh max-md:flex-col">
+  <%= render "shared/sidebar" %>
+
+  <main class="@container flex min-w-0 flex-1 flex-col gap-10 px-5 py-9 md:px-14">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <%= render "shared/breadcrumbs", crumbs: [ [ "Overview", root_path ], [ month_name(month) ] ] %>
+      <%= render "check_ins/months", month: %>
+    </div>
+
+    <div class="flex max-w-xl flex-col items-start gap-6">
+      <%= render "shared/pouch", pose: :happy, classes: "-ml-1 size-16" %>
+      <h1 class="text-title text-balance"><%= wrapped_up_month month %> is wrapped up</h1>
+
+      <ul class="flex flex-col gap-2 text-md">
+        <li>
+          <% if @check_in.empty? %>
+            Nothing came in or went out in <%= month_name month %>.
+          <% else %>
+            Net of <span class="font-amount <%= money_color @check_in.net %>" data-field="net"><%= signed_money @check_in.net %></span>
+          <% end %>
+        </li>
+        <% if (charges = @check_in.still_to_cancel).any? %>
+          <li><%= still_to_cancel_sentence charges %></li>
+        <% end %>
+        <% if @check_in.left_count.positive? && !@check_in.empty? %>
+          <li><%= pluralize @check_in.left_count, "thing" %> skipped, and that's fine</li>
+        <% end %>
+        <% if @check_in.accounts_behind.any? %>
+          <li><%= catching_up_sentence @check_in.accounts_behind, month %></li>
+        <% end %>
+      </ul>
+
+      <% if month.next.current? %>
+        <p class="text-secondary"><%= next_check_in_sentence month %></p>
+      <% end %>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <%= link_to "Back to Overview", root_path, class: "rounded-md bg-action px-4 py-2 text-button text-on-action hover:brightness-95" %>
+        <%= button_to "Open #{wrapped_up_month month} again", check_in_completion_path(month_param(month)), method: :delete, class: "header-button" %>
+      </div>
+    </div>
+  </main>
+</div>

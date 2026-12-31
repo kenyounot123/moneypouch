@@ -20,6 +20,7 @@ class User < ApplicationRecord
   has_many :rules, dependent: :destroy
   has_many :imports, dependent: :destroy
   has_many :check_in_answers, class_name: "CheckIn::Answer", dependent: :delete_all
+  has_many :check_in_completions, class_name: "CheckIn::Completion", dependent: :delete_all
 
   attribute :seen_version, default: -> { Release.current_version }
 

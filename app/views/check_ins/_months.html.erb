@@ -1,0 +1,9 @@
+<nav class="flex gap-1 rounded-[10px] bg-level-3 p-1" aria-label="Month">
+  <%= link_to "‹ #{month_abbreviation month.previous}", check_in_path(month_param(month.previous)), title: "#{month_title month.previous} (←)",
+    aria: { keyshortcuts: "ArrowLeft" }, data: { shortcuts_target: "previousMonth" }, class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+  <span class="rounded-sm bg-level-2 px-3 py-1.5 text-sm font-medium text-primary shadow-control" aria-current="true"><%= month_title month %></span>
+  <% unless month.next.current? %>
+    <%= link_to "#{month_abbreviation month.next} ›", check_in_path(month_param(month.next)), title: "#{month_title month.next} (→)",
+      aria: { keyshortcuts: "ArrowRight" }, data: { shortcuts_target: "nextMonth" }, class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+  <% end %>
+</nav>
