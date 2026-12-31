@@ -77,6 +77,10 @@ class Transaction < ApplicationRecord
     !amount_in_cents.negative?
   end
 
+  def cost_in_cents
+    -amount_in_cents
+  end
+
   def categorize(categorization)
     self.class.transaction do
       if paired? && !categorization.transfer?

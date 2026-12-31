@@ -11,4 +11,8 @@ class CheckIn::Answer < ApplicationRecord
   def question
     [ kind, name, amount_in_cents ]
   end
+
+  def record(to_cancel:)
+    update!(to_cancel:, answered_on: Date.current)
+  end
 end

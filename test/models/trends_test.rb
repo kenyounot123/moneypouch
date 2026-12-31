@@ -284,7 +284,7 @@ class TrendsTest < ActiveSupport::TestCase
   end
 
   test "a charge is next due on its usual day in the first month after the last one that reaches today" do
-    charge = Trends::Recurring.new(name: "Rent", amount: 100, previous_amount: nil, day: 31, last_on: Date.new(2027, 1, 31))
+    charge = Trends::Recurring.new(name: "Rent", amount: 100, previous_amount: nil, day: 31, first_on: Date.new(2026, 11, 30), last_on: Date.new(2027, 1, 31))
 
     assert_equal Date.new(2027, 2, 28), charge.next_on(Date.new(2027, 2, 1))
     assert_equal Date.new(2027, 3, 31), charge.next_on(Date.new(2027, 3, 1))
@@ -292,7 +292,7 @@ class TrendsTest < ActiveSupport::TestCase
   end
 
   test "a charge paid before its usual day is not due again in the same month" do
-    charge = Trends::Recurring.new(name: "Netflix", amount: 100, previous_amount: nil, day: 7, last_on: Date.new(2026, 10, 5))
+    charge = Trends::Recurring.new(name: "Netflix", amount: 100, previous_amount: nil, day: 7, first_on: Date.new(2026, 8, 7), last_on: Date.new(2026, 10, 5))
 
     assert_equal Date.new(2026, 11, 7), charge.next_on(Date.new(2026, 10, 6))
   end

@@ -34,7 +34,7 @@ class Trends
     end
   end
 
-  Recurring = Data.define(:name, :amount, :previous_amount, :day, :last_on) do
+  Recurring = Data.define(:name, :amount, :previous_amount, :day, :first_on, :last_on) do
     def next_on(today)
       (1..).lazy.map { |ahead| usual_day_of(last_on >> ahead) }.find { |on| on >= today }
     end
@@ -193,7 +193,7 @@ class Trends
       if months >= REGULAR_MONTHS && rows.size <= months && steady
         latest, before = rows.last, rows[-2]
         Recurring.new(name: latest.name, amount: latest.cents, previous_amount: (before.cents unless before.cents == latest.cents),
-          day: self.class.median(rows.map { |row| row.on.day }), last_on: latest.on)
+          day: self.class.median(rows.map { |row| row.on.day }), first_on: rows.first.on, last_on: latest.on)
       end
     end
 

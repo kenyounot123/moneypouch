@@ -7,6 +7,7 @@ module Transaction::Bankable
     has_one :bank_transaction
 
     delegate :id, :name, to: :bank_transaction, prefix: true
+    delegate :bank_account_id, to: :bank_transaction
 
     scope :matchable, -> { where.missing(:bank_transaction) }
     scope :behind, ->(bank_transactions) { where(id: bank_transactions.select(:transaction_id)) }
