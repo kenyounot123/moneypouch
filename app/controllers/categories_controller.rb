@@ -11,6 +11,7 @@ class CategoriesController < ApplicationController
     @usage = Category::Usage.new(Current.user, span)
     @listing = Transaction::Listing.new(Current.user.transactions.in_category(@category), period: span, query: Transaction::Query.blank, before:)
     @categories = Current.user.categories.alphabetically
+    @tax_labels = Current.user.tax_labels.alphabetically
   end
 
   def update

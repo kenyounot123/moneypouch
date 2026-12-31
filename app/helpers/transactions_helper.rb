@@ -87,6 +87,27 @@ module TransactionsHelper
     categories.map { |category| [ category.name, category.income? ] }.to_json
   end
 
+  def tax_tag(transaction, **options)
+    quiet_tag "Taxes: #{transaction.tax_label.name}", **options
+  end
+
+  def tax_choice(transaction)
+    if transaction.left_out_of_taxes?
+      ""
+    else
+      transaction.tax_label_id
+    end
+  end
+
+  def tax_field_options(transaction, tax_labels)
+    options = [
+      [ "Not answered", "unanswered", { data: { clears: true } } ],
+      *tax_labels.map { |tax_label| [ tax_label.name, tax_label.id ] },
+      [ "Not for taxes", "" ]
+    ]
+    options_for_select(options, tax_choice(transaction) || "unanswered")
+  end
+
   def row_marker(label)
     tag.div class: "size-1.5 rounded-[1px] bg-highlight", role: "img", aria: { label: }
   end

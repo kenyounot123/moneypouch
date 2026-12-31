@@ -61,7 +61,8 @@
 
     <%= render "transactions/search", query: @query, month: @month, sort: @sort, listing: @listing %>
 
-    <div class="flex flex-col" data-controller="category-picker" data-category-picker-categories-value="<%= picker_categories @categories %>">
+    <div class="flex flex-col" data-controller="category-picker tax-answer" data-category-picker-categories-value="<%= picker_categories @categories %>">
+      <%= render "transactions/tax_menu", tax_labels: @tax_labels %>
       <% if @listing.count.positive? %>
         <%= render "transactions/sort_menu", sort: @sort, query: @query, month: @month %>
 

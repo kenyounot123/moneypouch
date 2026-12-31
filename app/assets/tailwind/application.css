@@ -361,6 +361,7 @@
   .icon--edit { --svg: url("icons/edit.svg"); }
   .icon--exclude { --svg: url("icons/exclude.svg"); }
   .icon--external { --svg: url("icons/external.svg"); }
+  .icon--folder { --svg: url("icons/folder.svg"); }
   .icon--help { --svg: url("icons/help.svg"); }
   .icon--import { --svg: url("icons/import.svg"); }
   .icon--include { --svg: url("icons/include.svg"); }

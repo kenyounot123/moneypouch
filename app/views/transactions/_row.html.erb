@@ -1,4 +1,5 @@
 <% offering_rule = offering_rule?(transaction) %>
+<% tag_class = "hidden @xl:inline @xl:group-hover:hidden @xl:group-focus-within:hidden @xl:group-has-[:popover-open]:hidden" %>
 <li id="<%= dom_id transaction %>" class="group border-b border-secondary last:border-b-0 <%= "pb-3" if offering_rule %>">
   <div class="transaction-row relative" <%= tag.attributes data: { dated: local_assigns[:dated] } %>>
     <%= link_to "", edit_transaction_path(transaction), aria: { label: transaction.name }, data: { turbo_frame: "sheet" }, class: "absolute inset-0 @xl:hidden" %>
@@ -15,21 +16,26 @@
 
     <div class="flex min-w-0 items-center gap-2.5 [grid-area:name]" data-controller="note" data-note-url-value="<%= transaction_note_path(transaction) %>">
       <div class="flex min-w-0 flex-col gap-0.5 @xl:flex-row @xl:items-baseline @xl:gap-2.5" data-note-target="name">
-        <p data-field="name" class="truncate font-medium <%= transaction.left_out_of_totals? ? "@xl:min-w-0" : "@xl:max-w-full @xl:shrink-0" %> <%= "text-tertiary" unless transaction.counted? %>"><%= pivot_label transaction.name, Transaction::Query.text_token(transaction.name), title: "Show all #{transaction.name}", pivot: local_assigns[:pivot] %></p>
+        <p data-field="name" class="truncate font-medium <%= transaction.left_out_of_totals? || transaction.tax_label ? "@xl:min-w-0" : "@xl:max-w-full @xl:shrink-0" %> <%= "text-tertiary" unless transaction.counted? %>"><%= pivot_label transaction.name, Transaction::Query.text_token(transaction.name), title: "Show all #{transaction.name}", pivot: local_assigns[:pivot] %></p>
         <% if transaction.left_out_of_totals? %>
-          <%= excluded_tag class: "hidden @xl:inline" %>
+          <%= excluded_tag class: tag_class %>
+        <% end %>
+        <% if transaction.tax_label %>
+          <%= tax_tag transaction, class: "#{tag_class} truncate @xl:max-w-32" %>
         <% end %>
         <% if transaction.note %>
           <button type="button" class="flex min-w-0 cursor-text items-center gap-1.5 text-left text-secondary @xl:block @xl:truncate @xl:text-sm @xl:text-tertiary @xl:hover:text-secondary"
             data-note-target="label" data-action="note#open" data-note-text-param="<%= transaction.note %>"><%= icon_tag("note", class: "size-3 text-tertiary @xl:hidden") %><span class="truncate"><%= transaction.note %></span></button>
         <% end %>
       </div>
-      <div role="group" aria-label="Actions" class="ml-auto hidden shrink-0 items-center gap-0.5 bg-level-0 @xl:group-focus-within:flex @xl:group-hover:flex">
+      <div role="group" aria-label="Actions" class="ml-auto hidden shrink-0 items-center gap-0.5 bg-level-0 @xl:group-focus-within:flex @xl:group-hover:flex @xl:has-[:popover-open]:flex">
         <%= link_to edit_transaction_path(transaction), aria: { label: "Edit" }, title: "Edit", data: { turbo_frame: "sheet" }, class: "flex icon-button" do %><%= icon_tag "edit" %><% end %>
         <% if transaction.note.nil? %>
           <button type="button" aria-label="Add a note" title="Add a note" class="flex icon-button"
             data-note-target="label" data-action="note#open"><%= icon_tag "note" %></button>
         <% end %>
+        <%= tag.button icon_tag("folder"), type: "button", popovertarget: "tax_menu", aria: { label: "Taxes" }, title: "Taxes", class: "flex icon-button",
+          data: { action: "tax-answer#open", tax_answer_url_param: transaction_tax_answer_path(transaction), tax_answer_choice_param: tax_choice(transaction) } %>
         <%= exclusion_button transaction, icon: true %>
         <%= icon_button_to "Delete", :delete, transaction, method: :delete, data: { turbo_confirm: "Delete #{transaction.name}?" } %>
       </div>
@@ -39,6 +45,9 @@
       <%= render "transactions/row_category", transaction: %>
       <% if transaction.left_out_of_totals? %>
         <span class="shrink-0 @xl:hidden">· Excluded</span>
+      <% end %>
+      <% if transaction.tax_label %>
+        <span class="truncate @xl:hidden">· Taxes: <%= transaction.tax_label.name %></span>
       <% end %>
       <% if transaction.from_bank? %>
         <span class="truncate @xl:hidden @4xl:block @4xl:[grid-area:account]"><span class="@xl:hidden">· </span><span data-field="account"><%= pivot_label transaction.bank_account_name, Transaction::Query.account_token(transaction.bank_transaction.bank_account), title: "Show all in #{transaction.bank_account_name}", pivot: local_assigns[:pivot] %></span></span>
