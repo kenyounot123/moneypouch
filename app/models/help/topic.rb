@@ -39,6 +39,9 @@ class Help::Topic < Data.define(:slug, :title, :section, :pages)
     "Trends" => [
       [ "empty-trends", "Why Trends is empty", %w[ trends ] ]
     ],
+    "Check-in" => [
+      [ "monthly-check-in", "Look back on a month", %w[ check_in transactions ] ]
+    ],
     "Your data" => [
       [ "download", "Download everything", %w[ settings ] ],
       [ "shortcuts", "See every shortcut", %w[ settings ] ]

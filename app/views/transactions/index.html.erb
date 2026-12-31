@@ -20,7 +20,7 @@
       <% end %>
     <% end %>
 
-    <%= render "transactions/months", query: @query, month: @month, this_month: @this_month, sort: @sort, short: true, visibility: "flex md:hidden" %>
+    <%= render "transactions/months", query: @query, month: @month, this_month: @this_month, sort: @sort, short: true, visibility: "flex justify-between md:hidden" %>
 
     <div class="flex flex-wrap items-end justify-between gap-6 @5xl:flex-nowrap @5xl:gap-2">
       <div class="flex min-w-0 flex-col gap-2.5 self-start @5xl:shrink-0 @xl:flex-row @xl:items-end @xl:gap-12">

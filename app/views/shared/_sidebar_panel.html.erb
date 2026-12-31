@@ -13,7 +13,7 @@
   </button>
 
   <nav class="flex flex-col gap-0.5 md:in-data-[sidebar=collapsed]:items-center">
-    <%= sidebar_link_to "Overview", root_path, icon: :overview %>
+    <%= sidebar_link_to "Overview", root_path, icon: :overview, active: current_page?(root_path) || controller_path == "check_ins" %>
     <%= sidebar_link_to "Transactions", transactions_path, icon: :transactions %>
     <%= sidebar_link_to "Categories", categories_path, icon: :categories, active: request.path.start_with?(categories_path) %>
     <% unless demo? %>

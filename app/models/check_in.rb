@@ -64,10 +64,10 @@ class CheckIn
   def mostly
     if difference && !CheckIn.about_usual?(difference)
       direction = difference <=> 0
-      line = lines.select(&:category).max_by { |line| line.over_usual * direction }
+      largest = lines.select(&:category).max_by { |line| line.over_usual * direction }
 
-      if line && line.over_usual * direction * 2 >= difference.abs
-        line.category
+      if largest && largest.over_usual * direction * 2 >= difference.abs
+        largest.category
       end
     end
   end

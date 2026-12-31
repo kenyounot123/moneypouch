@@ -1,0 +1,52 @@
+<% month = @check_in.month %>
+<% content_for :title, "#{check_in_month month} check-in" %>
+<%= turbo_stream_from Current.user, :transactions %>
+
+<div class="flex min-h-dvh max-md:flex-col">
+  <%= render "shared/sidebar" %>
+
+  <main class="@container flex min-w-0 flex-1 flex-col gap-10 px-5 py-9 md:px-14">
+    <div class="flex flex-col gap-2">
+      <%= render "shared/breadcrumbs", crumbs: [ [ "Overview", root_path ], [ month_name(month) ] ] %>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-title"><%= check_in_month month %> <span class="whitespace-nowrap">check-in</span></h1>
+
+        <nav class="flex gap-1 rounded-[10px] bg-level-3 p-1" aria-label="Month">
+          <%= link_to "‹ #{month_abbreviation month.previous}", check_in_path(month_param(month.previous)), title: "#{month_title month.previous} (←)",
+            aria: { keyshortcuts: "ArrowLeft" }, data: { shortcuts_target: "previousMonth" }, class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+          <span class="rounded-sm bg-level-2 px-3 py-1.5 text-sm font-medium text-primary shadow-control" aria-current="true"><%= month_title month %></span>
+          <% unless month.next.current? %>
+            <%= link_to "#{month_abbreviation month.next} ›", check_in_path(month_param(month.next)), title: "#{month_title month.next} (→)",
+              aria: { keyshortcuts: "ArrowRight" }, data: { shortcuts_target: "nextMonth" }, class: "rounded-sm px-3 py-1.5 text-sm text-secondary hover:text-primary" %>
+          <% end %>
+        </nav>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <% if @check_in.empty? %>
+        <p class="text-secondary">Nothing came in or went out in <%= month_name month %>.</p>
+      <% else %>
+        <p class="text-secondary">Net in <%= month_name month %></p>
+        <p class="text-display <%= money_color @check_in.net %>" data-field="net"><%= signed_money @check_in.net %></p>
+        <p class="text-secondary"><%= money @check_in.income %> came in and <%= money @check_in.spent %> went out. <%= usual_sentence @check_in %></p>
+      <% end %>
+
+      <%= render "shared/accounts_behind", bank_accounts: @check_in.accounts_behind, month: %>
+      <% unless demo? %>
+        <%= render "shared/possible_duplicates", count: @check_in.possible_duplicates_count %>
+      <% end %>
+    </div>
+
+    <% if @check_in.lines.any? || @check_in.coming_up.any? %>
+      <div class="flex flex-col gap-14 @4xl:flex-row @4xl:items-start">
+        <% if @check_in.lines.any? %>
+          <%= render "check_ins/against_usual", check_in: @check_in %>
+        <% end %>
+        <% if @check_in.coming_up.any? %>
+          <%= render "check_ins/coming_up", check_in: @check_in %>
+        <% end %>
+      </div>
+    <% end %>
+  </main>
+</div>

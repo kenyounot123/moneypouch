@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     resource :exclusion, only: %i[ create destroy ], module: :categories
   end
   resource :trends, only: :show
+  resources :check_ins, path: "check-in", param: :month, only: :show
   resources :imports, only: %i[ new create destroy ] do
     scope module: :imports do
       resource :columns, only: %i[ edit update ]

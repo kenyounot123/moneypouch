@@ -3,12 +3,11 @@ module BankAccount::Reporting
 
   class_methods do
     def behind(month)
-      last_day = month.range.end
-      watched = synced.where(starts_on: ..last_day).joins(:simplefin_access).merge(Simplefin::Access.not_disconnected)
-      not_heard_from = [ nil, ..last_day.end_of_day ]
+      month_end = month.range.end.end_of_day
+      watched = synced.where(starts_on: ..month.range.end).joins(:simplefin_access).merge(Simplefin::Access.not_disconnected)
 
-      watched.where(reported_at: not_heard_from)
-        .or(watched.where(balance_date: ..last_day.end_of_day))
+      watched.where(reported_at: [ nil, ..month_end ])
+        .or(watched.where(balance_date: ..month_end))
         .or(watched.gone_quiet_in(month))
     end
 

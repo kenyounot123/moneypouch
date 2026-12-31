@@ -1,0 +1,16 @@
+<section class="flex min-w-0 flex-1 flex-col gap-1" aria-labelledby="coming-up-heading">
+  <div class="flex items-baseline justify-between gap-4 border-b border-secondary pb-3">
+    <h2 id="coming-up-heading" class="text-heading"><%= coming_up_heading check_in.month %></h2>
+    <p class="shrink-0 font-amount text-sm text-tertiary" data-field="coming-up-total"><%= money check_in.coming_up_total %></p>
+  </div>
+
+  <ul class="flex flex-col">
+    <% check_in.coming_up.each do |charge| %>
+      <li class="flex items-baseline gap-4 py-2">
+        <p class="w-28 min-w-0 truncate" title="<%= charge.name %>"><%= charge.name %></p>
+        <p class="flex-1 text-sm whitespace-nowrap text-tertiary"><%= check_in.due_on(charge).strftime("%b %-d") %></p>
+        <p class="shrink-0 font-amount"><%= money charge.amount %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>

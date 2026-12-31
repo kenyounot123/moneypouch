@@ -1,0 +1,7 @@
+<% if bank_accounts.any? %>
+  <p class="text-sm text-tertiary">
+    <%= bank_accounts.map(&:full_name).to_sentence %>
+    <%= bank_accounts.one? ? "hasn't sent its" : "haven't sent their" %>
+    <%= month_name month %> transactions yet, so these numbers may change.
+  </p>
+<% end %>
