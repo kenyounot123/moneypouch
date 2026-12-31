@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.1](https://github.com/kenyounot123/moneypouch/compare/v0.29.0...v0.29.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **bank-sync:** retry when SimpleFIN is still preparing the data ([#303](https://github.com/kenyounot123/moneypouch/issues/303)) ([f90311f](https://github.com/kenyounot123/moneypouch/commit/f90311f876265b9859f92b964687c4d79293ca82))
+
 ## [0.29.0](https://github.com/kenyounot123/moneypouch/compare/v0.28.1...v0.29.0) (2026-12-28)
 
 
