@@ -38,13 +38,21 @@
       <% end %>
     </div>
 
-    <% if @check_in.lines.any? || @check_in.coming_up.any? %>
+    <% beside = @check_in.lines.any? || @check_in.coming_up.any? %>
+    <% if beside || !@check_in.empty? %>
       <div class="flex flex-col gap-14 @4xl:flex-row @4xl:items-start">
-        <% if @check_in.lines.any? %>
-          <%= render "check_ins/against_usual", check_in: @check_in %>
+        <% unless @check_in.empty? %>
+          <%= render "check_ins/worth_a_look", check_in: @check_in, needing_category: @needing_category, categories: @categories %>
         <% end %>
-        <% if @check_in.coming_up.any? %>
-          <%= render "check_ins/coming_up", check_in: @check_in %>
+        <% if beside %>
+          <div class="flex min-w-0 flex-1 flex-col gap-10">
+            <% if @check_in.lines.any? %>
+              <%= render "check_ins/against_usual", check_in: @check_in %>
+            <% end %>
+            <% if @check_in.coming_up.any? %>
+              <%= render "check_ins/coming_up", check_in: @check_in %>
+            <% end %>
+          </div>
         <% end %>
       </div>
     <% end %>

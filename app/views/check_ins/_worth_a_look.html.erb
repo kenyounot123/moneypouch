@@ -1,0 +1,27 @@
+<section class="@container flex min-w-0 flex-[1.3] flex-col" aria-labelledby="worth-a-look-heading">
+  <div class="border-b border-secondary pb-3">
+    <h2 id="worth-a-look-heading" class="text-heading">Worth a look</h2>
+  </div>
+
+  <ul class="flex flex-col">
+    <% check_in.findings.each do |finding| %>
+      <%= render "check_ins/finding", finding:, month: check_in.month %>
+    <% end %>
+
+    <li class="flex flex-col py-4" data-field="needing-category">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p class="font-medium <%= "text-tertiary" if check_in.needing_category_count.zero? %>"><%= needing_category_heading check_in.needing_category_count %></p>
+        <% if check_in.needing_category_count.positive? %>
+          <%= link_to "Show all", transactions_path(q: "#{Transaction::Query::NEEDS} @#{month_param check_in.month}"),
+            class: "shrink-0 text-sm font-medium text-secondary hover:text-primary" %>
+        <% end %>
+      </div>
+
+      <% if needing_category.any? %>
+        <ul class="flex flex-col" data-controller="category-picker" data-category-picker-categories-value="<%= picker_categories categories %>">
+          <%= render needing_category, field: true %>
+        </ul>
+      <% end %>
+    </li>
+  </ul>
+</section>
