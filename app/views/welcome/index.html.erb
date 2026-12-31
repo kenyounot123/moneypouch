@@ -5,6 +5,10 @@
   <%= render "shared/sidebar" %>
 
   <main class="@container flex min-w-0 flex-1 flex-col gap-10 px-5 py-9 md:px-14">
+    <% if @check_in %>
+      <%= render "welcome/check_in", check_in: @check_in %>
+    <% end %>
+
     <%= turbo_frame_tag "spending", class: "flex flex-col gap-10", data: { turbo_action: "advance" } do %>
       <div class="flex flex-col gap-6 @2xl:flex-row @2xl:justify-between">
         <div class="flex min-w-0 flex-col gap-2.5 @2xl:shrink-0">

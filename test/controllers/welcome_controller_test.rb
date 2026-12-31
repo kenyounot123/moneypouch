@@ -607,9 +607,98 @@ class WelcomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-composer-categories-value=?]", '["Bills","Food","groceries","Income"]'
   end
 
+  test "brings up last month above the spending frame, with the net and what is left" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      history "2026-10", "2026-11"
+      add "Couch", "2026-12-05", categories(:food), cents: -20_000
+      add "Pay", "2026-12-01", categories(:income), cents: 174_276
+
+      get root_url
+    end
+
+    assert_select "main > section[aria-labelledby=check-in-heading]" do
+      assert_select "h2", text: "December is ready to look back on"
+      assert_select "p", text: "Your net was +$1,542.76. 1 thing worth a look."
+      assert_select "a[href=?]", check_in_path("2026-12"), text: "Look at December"
+      assert_select ".bg-highlight", count: 0
+    end
+    assert_select "turbo-frame#spending section[aria-labelledby=check-in-heading]", count: 0
+  end
+
+  test "the card offers to pick up once something is answered, and goes once the month is done" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      history "2026-10", "2026-11"
+      add "Couch", "2026-12-05", categories(:food), cents: -20_000
+      check_in = CheckIn.new(users(:one), Period.month("2026-12", today: Date.current))
+      check_in.answer(kind: "large_purchase", name: "couch", amount_in_cents: 20_000, to_cancel: false)
+
+      get root_url
+      assert_select "section[aria-labelledby=check-in-heading] p", text: /Nothing left to look at\./
+      assert_select "section[aria-labelledby=check-in-heading] a", text: "Pick up where you left off"
+
+      check_in.finish
+      get root_url
+    end
+
+    assert_select "section[aria-labelledby=check-in-heading]", count: 0
+  end
+
+  test "the card names an account that has not sent the month" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      history "2026-10", "2026-11", "2026-12"
+      access = users(:one).create_simplefin_access!(status: :active)
+      access.bank_accounts.create!(external_id: "card", name: "Apple Card", currency: "USD", status: :synced, starts_on: "2026-09-01")
+
+      get root_url
+    end
+
+    assert_select "section[aria-labelledby=check-in-heading] p", text: /Apple Card\s+hasn't sent its\s+December transactions yet/
+  end
+
+  test "one full month of history brings no card" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      users(:one).transactions.destroy_all
+      history "2026-12"
+
+      get root_url
+    end
+
+    assert_select "section[aria-labelledby=check-in-heading]", count: 0
+  end
+
+  test "a new account sees Get started and no card" do
+    users(:one).transactions.destroy_all
+
+    get root_url
+
+    assert_select "section#get_started"
+    assert_select "section[aria-labelledby=check-in-heading]", count: 0
+  end
+
+  test "the card runs as many queries for many rows as for few" do
+    travel_to Time.utc(2027, 1, 2, 18) do
+      seed = ->(name) do
+        category = users(:one).categories.create!(name:)
+        [ "2026-09", "2026-10", "2026-11", "2026-12" ].each { |month| add name, "#{month}-05", category }
+      end
+      seed.("One")
+      get root_url
+      few = count_queries { get root_url }
+
+      %w[ Two Three Four Five ].each(&seed)
+
+      assert_equal few, count_queries { get root_url }
+      assert_select "section[aria-labelledby=check-in-heading]"
+    end
+  end
+
   private
-    def add(name, occurred_on, category = nil)
-      users(:one).transactions.create!(name:, amount_in_cents: -100, occurred_on:, category:)
+    def history(*months)
+      months.each { |month| add "Coffee", "#{month}-10", categories(:food) }
+    end
+
+    def add(name, occurred_on, category = nil, cents: -100)
+      users(:one).transactions.create!(name:, amount_in_cents: cents, occurred_on:, category:)
     end
 
     def recent_names
