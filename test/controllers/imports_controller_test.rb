@@ -46,9 +46,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     end
     travel_to Time.utc(2026, 10, 15, 12) do
       @user.start_import(import_file("personal.csv")).complete
+      get new_import_url
     end
-
-    get new_import_url
 
     assert_select "main p", text: "Imported 11 transactions from personal.csv on Oct 15."
     assert_select "main p", text: /history.xlsx/, count: 0
