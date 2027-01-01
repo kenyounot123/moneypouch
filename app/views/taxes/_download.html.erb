@@ -1,0 +1,19 @@
+<%# locals: (folder:) %>
+<dialog id="tax_folder_download" aria-labelledby="tax_folder_download_title" data-controller="sheet"
+  data-action="click->sheet#dismiss turbo:before-morph-attribute->sheet#keepOpen turbo:before-cache@document->sheet#close"
+  class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-[480px] overflow-y-auto rounded-lg border-0 bg-level-2 p-0 text-primary shadow-xl backdrop:bg-scrim">
+  <div class="flex flex-col gap-5 p-6">
+    <div class="flex flex-col gap-1">
+      <h2 id="tax_folder_download_title" class="text-heading">Your <%= folder.year %> tax folder</h2>
+      <p class="text-pretty text-secondary">One zip file for your accountant, or to have open while you file.</p>
+    </div>
+
+    <%= render "taxes/download_contents", folder: %>
+
+    <div class="flex items-center justify-end gap-4">
+      <button type="button" data-action="sheet#close" class="header-button rounded-sm px-1 py-1.5">Cancel</button>
+      <%= link_to "Download", tax_download_path(folder.year), autofocus: true, data: { turbo: false, action: "sheet#close" },
+        class: "rounded-md bg-action px-4 py-2 text-button text-on-action hover:brightness-95" %>
+    </div>
+  </div>
+</dialog>

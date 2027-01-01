@@ -71,6 +71,7 @@ class Transactions::ReceiptsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-stream[target=?] a", dom_id(@row, :row_receipt), text: "Receipt"
     assert_select "turbo-stream[target=receipts_count]", text: /Receipts 1 of 1/
+    assert_select "turbo-stream[target=tax_folder_contents]", text: /1 file, named by date and place/
     assert_select "turbo-stream[target=?]", dom_id(tax_labels(:donations), :missing_receipts), text: /\A\s*\z/
   end
 

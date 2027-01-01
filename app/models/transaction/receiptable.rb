@@ -2,6 +2,7 @@ module Transaction::Receiptable
   extend ActiveSupport::Concern
 
   LARGEST_RECEIPT = 10.megabytes
+  RECEIPT_EXTENSIONS = { "image/jpeg" => ".jpg", "image/png" => ".png", "image/webp" => ".webp", "application/pdf" => ".pdf" }
   RECEIPT_SIGNATURES = {
     "image/jpeg" => /\A\xFF\xD8\xFF/n,
     "image/png" => /\A\x89PNG\r\n\x1A\n/n,
@@ -32,6 +33,14 @@ module Transaction::Receiptable
 
   def receipt?
     receipt.attached?
+  end
+
+  def receipt_stored?
+    receipt? && receipt.service.exist?(receipt.key)
+  end
+
+  def receipt_extension
+    RECEIPT_EXTENSIONS.fetch(receipt.content_type)
   end
 
   def keep_receipt(file)

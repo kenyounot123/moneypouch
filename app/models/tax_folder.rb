@@ -14,6 +14,10 @@ class TaxFolder
       transactions.size
     end
 
+    def receipts_count
+      count - missing_receipts
+    end
+
     def missing_receipts
       transactions.count { |transaction| !transaction.receipt? }
     end
@@ -61,7 +65,15 @@ class TaxFolder
   end
 
   def receipts_count
-    count - groups.sum(&:missing_receipts)
+    groups.sum(&:receipts_count)
+  end
+
+  def missing_receipts
+    groups.sum(&:missing_receipts)
+  end
+
+  def zip
+    Archive.new(self).write
   end
 
   def suggestions(in_month: nil)

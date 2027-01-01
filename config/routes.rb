@@ -36,7 +36,9 @@ Rails.application.routes.draw do
   end
   resources :rules, only: %i[ index update destroy ]
   resources :tax_labels, only: %i[ create update ]
-  resources :taxes, param: :year, only: %i[ index show ]
+  resources :taxes, param: :year, only: %i[ index show ] do
+    resource :download, only: :show, module: :taxes
+  end
   resources :categories, only: %i[ index show update destroy ] do
     resource :merge, only: :create, module: :categories
     resource :exclusion, only: %i[ create destroy ], module: :categories

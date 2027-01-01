@@ -13,7 +13,12 @@
           <p class="text-pretty text-secondary">Everything you'll want in one place when you file.</p>
         </div>
 
-        <%= render "taxes/years", year: %>
+        <div class="flex flex-wrap items-center gap-3">
+          <%= render "taxes/years", year: %>
+          <button type="button" <% if @folder.count.zero? %>disabled aria-describedby="nothing_labelled"<% end %>
+            aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-id-param="tax_folder_download"
+            class="cursor-pointer rounded-md bg-action px-4 py-2 text-button whitespace-nowrap text-on-action hover:brightness-95 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100">Get my tax folder</button>
+        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -32,7 +37,7 @@
             <%= render "taxes/receipts_count", folder: @folder %>
           <% end %>
         <% else %>
-          <p class="text-md font-medium">Nothing is labelled for <%= year %> yet.</p>
+          <p id="nothing_labelled" class="text-md font-medium">Nothing is labelled for <%= year %> yet.</p>
           <p class="text-pretty text-secondary">Give a transaction a tax label with the folder button on its row, or the Taxes field when you open it.</p>
           <div class="flex flex-wrap items-center gap-4 pt-2">
             <%= link_to "Go to Transactions", transactions_path, class: "outline-button ml-0" %>
@@ -77,6 +82,10 @@
 
       <p class="text-pretty text-sm text-tertiary">MoneyPouch keeps your records together. It doesn't decide what you can deduct or work out what you owe.</p>
     </div>
+
+    <% if @folder.count.positive? %>
+      <%= render "taxes/download", folder: @folder %>
+    <% end %>
 
     <% if @tax_answered %>
       <%= render "taxes/answered_toast", transaction: @tax_answered %>
