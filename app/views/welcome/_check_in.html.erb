@@ -1,0 +1,10 @@
+<% month = check_in.month %>
+<section class="flex flex-col gap-4 rounded-lg border border-primary bg-level-1 p-5 @2xl:flex-row @2xl:items-center" aria-labelledby="check-in-heading">
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <h2 id="check-in-heading" class="text-heading text-balance"><%= month_name month %> is ready to look back on</h2>
+    <p class="text-pretty text-secondary">Your net was <span class="font-amount"><%= signed_money check_in.net %></span>. <%= worth_a_look_sentence check_in.left_count %></p>
+    <%= render "shared/accounts_behind", bank_accounts: check_in.accounts_behind, month: %>
+  </div>
+  <%= link_to check_in.started? ? "Pick up where you left off" : "Look at #{month_name month}", check_in_path(month_param(month)),
+    class: "outline-button ml-0 self-start @2xl:self-center" %>
+</section>

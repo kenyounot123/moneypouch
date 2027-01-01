@@ -15,6 +15,12 @@ class User::SandboxTest < ActiveSupport::TestCase
     assert_not users(:one).sandbox?
   end
 
+  test "a sandbox's sample history is enough to bring up last month" do
+    sandbox = User.create_sandbox
+
+    assert CheckIn.ready_for(sandbox, today: Date.current)
+  end
+
   test "deleting expired sandboxes leaves no row behind and keeps everyone else" do
     before = row_counts
     sandbox = User.create_sandbox
@@ -64,6 +70,7 @@ class User::SandboxTest < ActiveSupport::TestCase
       user.remember(BankTransaction::Name.new(payee: "Blue Bottle", description: ""), Transaction::Categorization.new(category: user.categories.first))
       user.start_import(import_file("personal.csv"))
       user.check_in_answers.create!(month: "2026-12-01", kind: "large_purchase", name: "ikea", amount_in_cents: 24_000, answered_on: "2027-01-02")
+      user.check_in_completions.create!(month: "2026-12-01")
 
       access = connect_simplefin(user)
       activate(access)
@@ -72,6 +79,7 @@ class User::SandboxTest < ActiveSupport::TestCase
       assert user.rules.any?, "the sandbox has a rule to delete"
       assert user.imports.any?, "the sandbox has an import to delete"
       assert user.check_in_answers.any?, "the sandbox has a check-in answer to delete"
+      assert user.check_in_completions.any?, "the sandbox has a finished check-in to delete"
     end
 
     def row_counts

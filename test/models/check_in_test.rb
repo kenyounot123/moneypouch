@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class CheckInTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     travel_to Time.utc(2027, 1, 2, 18)
     @user = users(:one)
@@ -118,7 +121,128 @@ class CheckInTest < ActiveSupport::TestCase
     assert_equal 1, check_in_for("2026-12").possible_duplicates_count
   end
 
+  test "last month is ready only with two full months of history" do
+    add(-100, "2026-12-10", "Coffee", @food)
+    assert_nil ready
+
+    add(-100, "2026-11-10", "Coffee", @food)
+
+    assert_equal Period.month("2026-12", today: Date.current), ready.month
+  end
+
+  test "last month is not ready without a transaction in it" do
+    [ "2026-10-10", "2026-11-10", "2027-01-01" ].each { |on| add(-100, on, "Coffee", @food) }
+
+    assert_nil ready
+  end
+
+  test "across the turn of the year only last month is brought up, done or not" do
+    [ "2026-11-10", "2026-12-10", "2027-01-10" ].each { |on| add(-100, on, "Coffee", @food) }
+    assert_equal Date.new(2026, 12, 1), ready.month.first_day
+
+    travel_to Time.utc(2027, 2, 1, 18)
+    assert_equal Date.new(2027, 1, 1), ready.month.first_day
+
+    check_in_for("2026-12").finish
+    assert_equal Date.new(2027, 1, 1), ready.month.first_day
+
+    travel_to Time.utc(2027, 3, 1, 18)
+    assert_nil ready
+  end
+
+  test "finishing twice keeps one row, and opening again brings the month back with its answers" do
+    [ "2026-10-10", "2026-11-10" ].each { |on| add(-100, on, "Coffee", @food) }
+    add(-20_000, "2026-12-10", "Couch", @food)
+    check_in_for("2026-12").answer(kind: "large_purchase", name: "couch", amount_in_cents: 20_000, to_cancel: false)
+
+    2.times { check_in_for("2026-12").finish }
+
+    assert_equal 1, @user.check_in_completions.count
+    assert check_in_for("2026-12").done?
+    assert_not check_in_for("2026-11").done?
+    assert_nil ready
+
+    check_in_for("2026-12").reopen
+
+    assert_not check_in_for("2026-12").done?
+    assert_equal [ "large_purchase" ], check_in_for("2026-12").findings.filter_map { |finding| finding.answer&.kind }
+    assert ready.started?
+  end
+
+  test "finishing and opening again refresh the user's other pages" do
+    check_in = check_in_for("2026-12")
+
+    assert_turbo_stream_broadcasts [ @user, :transactions ], count: 1 do
+      check_in.finish
+    end
+    assert_turbo_stream_broadcasts [ @user, :transactions ], count: 1 do
+      check_in.reopen
+    end
+    assert_no_turbo_stream_broadcasts [ users(:two), :transactions ] do
+      check_in.finish
+    end
+  end
+
+  test "a finished month stays done and its net follows a transaction added later" do
+    add(-100, "2026-12-10", "Coffee", @food)
+    check_in_for("2026-12").finish
+
+    add(-900, "2026-12-11", "Lunch", @food)
+
+    assert_equal [ true, -1_000 ], check_in_for("2026-12").then { |check_in| [ check_in.done?, check_in.net ] }
+  end
+
+  test "counts a step for each finding and one for everything having a category" do
+    [ "2026-10-10", "2026-11-10" ].each { |on| add(-100, on, "Coffee", @food) }
+    add(-20_000, "2026-12-10", "Couch", @food)
+    mystery = add(-500, "2026-12-11", "Mystery")
+
+    assert_equal [ 2, 0, 2, false ], steps_for("2026-12")
+
+    mystery.categorize_as(category: "Food", transfer: "0")
+    assert_equal [ 2, 1, 1, false ], steps_for("2026-12")
+
+    check_in_for("2026-12").answer(kind: "large_purchase", name: "couch", amount_in_cents: 20_000, to_cancel: false)
+    assert_equal [ 2, 2, 0, true ], steps_for("2026-12")
+  end
+
+  test "keeps a charge to cancel listed when its price jumped too far to be coming up" do
+    [ "2026-09-07", "2026-10-07", "2026-11-07" ].each { |on| add(-1_549, on, "Netflix") }
+    add(-2_499, "2026-12-07", "NETFLIX")
+    check_in_for("2026-12").answer(kind: "price_increase", name: "netflix", amount_in_cents: 2_499, to_cancel: true)
+
+    check_in = check_in_for("2026-12")
+
+    assert_empty check_in.coming_up
+    assert_equal [ [ "NETFLIX", 2_499 ] ], check_in.still_to_cancel.map { |charge| [ charge.name, charge.amount_in_cents ] }
+  end
+
+  test "lists to cancel only what this check-in was told, until a later one says got it" do
+    keep("2026-11-01", "gym", to_cancel: true, answered_on: "2026-12-02")
+    keep("2026-12-01", "netflix", to_cancel: true, answered_on: "2027-01-02")
+    keep("2026-12-01", "spotify", to_cancel: false, answered_on: "2027-01-02")
+
+    assert_equal [ "netflix" ], check_in_for("2026-12").still_to_cancel.map(&:name)
+
+    keep("2027-01-01", "netflix", to_cancel: false, answered_on: "2027-02-02")
+
+    assert_empty check_in_for("2026-12").still_to_cancel
+  end
+
   private
+    def ready
+      CheckIn.ready_for(@user, today: Date.current)
+    end
+
+    def steps_for(month)
+      check_in = check_in_for(month)
+      [ check_in.step_count, check_in.looked_at_count, check_in.left_count, check_in.started? ]
+    end
+
+    def keep(month, name, to_cancel:, answered_on:)
+      @user.check_in_answers.create!(month:, kind: "price_increase", name:, amount_in_cents: 1_000, to_cancel:, answered_on:)
+    end
+
     def check_in_for(month)
       CheckIn.new(@user, Period.month(month, today: Date.current))
     end

@@ -26,8 +26,19 @@ class CheckIn
     end
   end
 
+  ToCancel = Data.define(:name, :amount_in_cents)
+
   def self.about_usual?(difference)
     difference.abs <= ABOUT_USUAL_CENTS
+  end
+
+  def self.ready_for(user, today:, trends: Trends.new(user.transactions, today:))
+    last_month = Period.new("month", today:).previous
+    check_in = new(user, last_month)
+
+    if !check_in.done? && check_in.transactions? && trends.ready?
+      check_in
+    end
   end
 
   attr_reader :month
@@ -35,6 +46,25 @@ class CheckIn
   def initialize(user, month)
     @user = user
     @month = month
+  end
+
+  def finish
+    @user.check_in_completions.create!(month: month.first_day)
+    Transaction.refresh_screens_of(@user)
+  rescue ActiveRecord::RecordNotUnique
+  end
+
+  def reopen
+    @user.check_in_completions.about(month).delete_all
+    Transaction.refresh_screens_of(@user)
+  end
+
+  def done?
+    @user.check_in_completions.about(month).exists?
+  end
+
+  def transactions?
+    @user.transactions.occurred_in(month.range).exists?
   end
 
   def income
@@ -127,6 +157,28 @@ class CheckIn
     @user.check_in_answers.about(month).find(answer_id).destroy!
   end
 
+  def started?
+    findings.any?(&:answer)
+  end
+
+  def step_count
+    findings.size + 1
+  end
+
+  def looked_at_count
+    answered = findings.count(&:answer)
+
+    if needing_category_count.zero?
+      answered + 1
+    else
+      answered
+    end
+  end
+
+  def left_count
+    step_count - looked_at_count
+  end
+
   def needing_category(keeping: nil)
     in_month = @user.transactions.occurred_in(month.range)
     ids = in_month.where(id: keeping).ids
@@ -140,11 +192,28 @@ class CheckIn
   end
 
   def to_cancel?(charge)
-    @to_cancel ||= @user.check_in_answers.to_cancel_by_name
-    @to_cancel.key?(charge.name.downcase)
+    to_cancel.key?(charge.name.downcase)
+  end
+
+  def still_to_cancel
+    answers = to_cancel.values_at(*@user.check_in_answers.about(month).pluck(:name).uniq).compact
+
+    if answers.any?
+      names = @user.transactions.names_by_key
+
+      answers
+        .map { |answer| ToCancel.new(name: names.fetch(answer.name, answer.name), amount_in_cents: answer.amount_in_cents) }
+        .sort_by { |charge| [ -charge.amount_in_cents, charge.name.downcase ] }
+    else
+      []
+    end
   end
 
   private
+    def to_cancel
+      @to_cancel ||= @user.check_in_answers.to_cancel_by_name
+    end
+
     def against_usual
       @against_usual ||= trends.spending_lines.map do |line|
         Line.new(category: line.category, spent: line.series.fetch(trends.current), usual: line.usual&.nonzero?)

@@ -33,6 +33,10 @@ class Transaction < ApplicationRecord
     listed.where(id: ids)
   end
 
+  def self.names_by_key
+    order(:occurred_on, :id).pluck(:name).index_by(&:downcase)
+  end
+
   def self.counted_sql
     "NOT transactions.transfer AND NOT transactions.excluded AND (transactions.category_id IS NULL OR transactions.category_id NOT IN (#{Category.excluded.select(:id).to_sql}))"
   end
