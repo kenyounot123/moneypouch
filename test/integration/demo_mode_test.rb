@@ -3,10 +3,12 @@ require "test_helper"
 class DemoModeTest < ActionDispatch::IntegrationTest
   include SimplefinTestHelper
 
-  test "bank sync, rules, and imports are not found in the demo" do
+  test "bank sync, rules, imports, and receipts are not found in the demo" do
     activate(connect_simplefin(users(:one)))
     import = users(:one).start_import(import_file("personal.csv"))
     rule = users(:one).rules.create!(name: "Corner Cafe", name_key: "corner cafe", transfer: true)
+    receipted = users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    give_receipt(receipted)
     sign_in_as users(:one)
 
     with_demo do
@@ -18,7 +20,8 @@ class DemoModeTest < ActionDispatch::IntegrationTest
         [ :get, rules_path ], [ :patch, rule_path(rule) ], [ :delete, rule_path(rule) ],
         [ :get, new_import_path ], [ :post, imports_path ], [ :delete, import_path(import) ],
         [ :get, edit_import_columns_path(import) ], [ :patch, import_columns_path(import) ],
-        [ :get, edit_import_categories_path(import) ], [ :patch, import_categories_path(import) ], [ :post, import_transactions_path(import) ]
+        [ :get, edit_import_categories_path(import) ], [ :patch, import_categories_path(import) ], [ :post, import_transactions_path(import) ],
+        [ :get, transaction_receipt_path(receipted) ]
       ]
 
       requests.each do |verb, path|

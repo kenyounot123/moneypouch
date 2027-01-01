@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     resource :merge, only: :create, module: :transactions
     resource :separation, only: :create, module: :transactions
     resource :tax_answer, only: %i[ update destroy ], module: :transactions
+    resource :receipt, only: :show, module: :transactions
   end
   resource :voucher, only: :show
   resource :session, only: %i[ new create destroy ]
