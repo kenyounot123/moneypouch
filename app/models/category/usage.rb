@@ -20,7 +20,7 @@ class Category::Usage
 
   def usual(category)
     if span.one_month?
-      Trends.usual(months_before.map { |month| signed(category, monthly_total(category, month)) })
+      Trends.usual(months_before.index_with { |month| signed(category, monthly_total(category, month)) }, since: first_occurred_on)
     end
   end
 
@@ -69,6 +69,10 @@ class Category::Usage
       else
         -cents
       end
+    end
+
+    def first_occurred_on
+      @first_occurred_on ||= @user.transactions.first_occurred_on
     end
 
     def transaction_counts

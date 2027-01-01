@@ -5,6 +5,7 @@ module HelpHelper
     "categories" => "categories",
     "rules" => "rules",
     "trends" => "trends",
+    "check_ins" => "check_in",
     "imports" => "import",
     "imports/columns" => "import",
     "imports/categories" => "import",

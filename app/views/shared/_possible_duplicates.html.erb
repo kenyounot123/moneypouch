@@ -1,0 +1,6 @@
+<% if count.positive? %>
+  <p class="text-sm">
+    <%= link_to "#{pluralize count, "possible duplicate"} may be counted twice", simplefin_review_path(show: Simplefin::Review::DUPLICATES),
+      class: "font-medium text-secondary underline underline-offset-3 hover:text-primary" %>
+  </p>
+<% end %>

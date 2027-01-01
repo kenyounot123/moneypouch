@@ -12,6 +12,10 @@ class BankTransaction < ApplicationRecord
   scope :unmerged, -> { where.not(id: Transaction::DuplicateAnswer.same.select(:bank_transaction_id)) }
   scope :with_id_in_doubt, -> { where(id_in_doubt: true) }
 
+  def self.account_ids_in(dates)
+    where(occurred_on: dates).select(:bank_account_id)
+  end
+
   def self.count_by_name
     unmatched.where(transaction_id: Transaction.kept.select(:id)).group(:name_key).count
   end

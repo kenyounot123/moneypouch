@@ -7,8 +7,9 @@ class Transaction::Duplicates
   SMALLEST_RUN = 3
   BATCH = 50
 
-  def initialize(user)
+  def initialize(user, through: nil)
     @user = user
+    @through = through
     @claimed = Set.new
   end
 
@@ -22,6 +23,10 @@ class Transaction::Duplicates
 
   def empty?
     matches.empty?
+  end
+
+  def count_in(dates)
+    matches.count { |match| dates.cover?(match.last_on) }
   end
 
   def between(transaction_id, bank_transaction_ids)
@@ -84,8 +89,12 @@ class Transaction::Duplicates
       !@claimed.include?(bank_row.id) && !kept_apart.include?([ typed.id, bank_row.bank_transaction_id ])
     end
 
+    def transactions_so_far
+      @user.transactions.occurred_in(..@through)
+    end
+
     def bank_rows
-      @bank_rows ||= @user.transactions.possibly_repeated.order(:occurred_on, :id)
+      @bank_rows ||= transactions_so_far.possibly_repeated.order(:occurred_on, :id)
         .pluck(:id, :currency, :amount_in_cents, :occurred_on, "bank_transactions.id", "bank_transactions.name_key")
         .map { |id, currency, amount_in_cents, occurred_on, bank_transaction_id, name_key| Row.new(id:, currency:, amount_in_cents:, occurred_on:, bank_transaction_id:, name_key:) }
     end
@@ -113,7 +122,7 @@ class Transaction::Duplicates
     end
 
     def typed_rows
-      @typed_rows ||= @user.transactions.possibly_repeating.occurred_in(dates_near_bank_rows)
+      @typed_rows ||= transactions_so_far.possibly_repeating.occurred_in(dates_near_bank_rows)
         .pluck(:id, :currency, :amount_in_cents, :occurred_on)
         .map { |id, currency, amount_in_cents, occurred_on| Row.new(id:, currency:, amount_in_cents:, occurred_on:) }
     end

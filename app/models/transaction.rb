@@ -37,6 +37,10 @@ class Transaction < ApplicationRecord
     "NOT transactions.transfer AND NOT transactions.excluded AND (transactions.category_id IS NULL OR transactions.category_id NOT IN (#{Category.excluded.select(:id).to_sql}))"
   end
 
+  def self.first_occurred_on
+    minimum(:occurred_on)
+  end
+
   def self.spent
     -spending.sum(:amount_in_cents)
   end
