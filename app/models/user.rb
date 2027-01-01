@@ -200,7 +200,7 @@ class User < ApplicationRecord
     end
 
     def delete_transactions_including_deleted
-      Transaction.where(user: self).delete_all
+      Transaction.where(user: self).erase
     end
 
     def create_income_category

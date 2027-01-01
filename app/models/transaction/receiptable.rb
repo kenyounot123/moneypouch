@@ -11,6 +11,19 @@ module Transaction::Receiptable
 
   included do
     has_one_attached :receipt
+
+    scope :with_receipt, -> { where.associated(:receipt_attachment) }
+  end
+
+  class_methods do
+    def erase
+      with_receipt.destroy_all
+      delete_all
+    end
+
+    def purge_unused_receipts
+      ActiveStorage::Blob.unattached.where(created_at: ..2.days.ago).find_each(&:purge_later)
+    end
   end
 
   def receipt?

@@ -25,6 +25,19 @@ class UserTest < ActiveSupport::TestCase
     assert_not User.registration_open?
   end
 
+  test "deleting a user takes their receipts, records and files, deleted rows included" do
+    kept, hidden = 2.times.map { users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01") }
+    theirs = users(:two).transactions.create!(name: "Rent", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    give_receipt(kept)
+    give_receipt(hidden, JPEG)
+    hidden.discard
+    others = give_receipt(theirs, PNG)
+
+    perform_enqueued_jobs { users(:one).destroy! }
+
+    assert_equal [ 1, 1, [ others.key ] ], [ ActiveStorage::Attachment.count, ActiveStorage::Blob.count, stored_keys ]
+  end
+
   test "registration is open when no one has an account" do
     Transaction.delete_all
     User.destroy_all

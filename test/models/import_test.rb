@@ -450,6 +450,54 @@ class ImportTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) { import.update_columns(completed_at: Time.current) }
   end
 
+  test "Undo deletes its receipts with the rows and leaves no attachment, record or file" do
+    import = @user.start_import(import_file("personal.csv"))
+    import.complete
+    kept, deleted, labelled = import.transactions.order(:id).first(3)
+    give_receipt(kept)
+    give_receipt(deleted, JPEG)
+    deleted.discard
+    labelled.label_for_taxes(tax_labels(:medical))
+
+    assert_equal [ 1, 1 ], [ import.receipts_lost_to_undo, import.tax_labels_lost_to_undo ]
+
+    perform_enqueued_jobs { import.undo }
+
+    assert_equal [ 0, 0, [] ], [ ActiveStorage::Attachment.count, ActiveStorage::Blob.count, stored_keys ]
+  end
+
+  test "Undo neither counts nor deletes the receipt of a row it leaves behind" do
+    import = @user.start_import(import_file("personal.csv"))
+    import.complete
+    banked = import.transactions.order(:id).first
+    access = connect_simplefin(@user)
+    access.bank_accounts.find_by!(external_id: "Demo Checking").bank_transactions.create!(simplefin_sync: access.syncs.create!, transaction_id: banked.id, external_id: "banked",
+      amount_in_cents: banked.amount_in_cents, occurred_on: banked.occurred_on, description: "Banked", name_key: "banked", matched: true)
+    receipt = give_receipt(banked)
+    banked.label_for_taxes(tax_labels(:medical))
+
+    assert_equal [ 0, 0 ], [ import.receipts_lost_to_undo, import.tax_labels_lost_to_undo ]
+
+    perform_enqueued_jobs { import.undo }
+
+    assert_equal receipt, Transaction.find(banked.id).receipt.blob
+    assert_equal [ receipt.key ], stored_keys
+  end
+
+  test "an undo that fails partway deletes no file" do
+    import = @user.start_import(import_file("personal.csv"))
+    import.complete
+    receipt = give_receipt(import.transactions.first)
+    import.define_singleton_method(:destroy!) { raise ActiveRecord::RecordNotDestroyed, "the disk is full" }
+
+    assert_no_difference [ -> { Transaction.count }, -> { ActiveStorage::Attachment.count }, -> { ActiveStorage::Blob.count } ] do
+      assert_raises(ActiveRecord::RecordNotDestroyed) { import.undo }
+    end
+
+    assert_no_enqueued_jobs only: ActiveStorage::PurgeJob
+    assert_equal [ receipt.key ], stored_keys
+  end
+
   private
     def counts(tally, *kinds)
       by_kind = tally.lines.to_h { |line| [ line.kind, line.count ] }

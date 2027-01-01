@@ -35,7 +35,17 @@ module ImportsHelper
   end
 
   def undo_import_question(import)
-    "Remove the #{imported_transactions import} from #{import.filename}?"
+    [ "Remove the #{imported_transactions import} from #{import.filename}?", undo_losses_sentence(import) ].compact.join(" ")
+  end
+
+  def undo_losses_sentence(import)
+    losses = { "receipt" => import.receipts_lost_to_undo, "tax label" => import.tax_labels_lost_to_undo }.select { |_, count| count.positive? }
+
+    if losses.any?
+      things = losses.map { |thing, count| pluralize(number_with_delimiter(count), thing) }.to_sentence
+
+      "#{things} #{(losses.values.sum == 1) ? "is" : "are"} deleted with them."
+    end
   end
 
   def sheet_extent(sheet)

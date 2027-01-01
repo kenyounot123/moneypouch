@@ -35,8 +35,9 @@ class User::SandboxTest < ActiveSupport::TestCase
 
     travel 25.hours
     unexpired.update!(expires_at: 1.hour.from_now)
-    User.delete_expired_sandboxes
+    perform_enqueued_jobs { User.delete_expired_sandboxes }
 
+    assert_empty stored_keys
     assert_not User.exists?(sandbox.id)
     assert User.exists?(unexpired.id)
     unexpired.destroy!
@@ -73,7 +74,9 @@ class User::SandboxTest < ActiveSupport::TestCase
     def fill_every_table_for(user)
       labelled = user.transactions.first
       labelled.label_for_taxes(user.tax_labels.first)
+      give_receipt(labelled)
       labelled.discard
+      give_receipt(user.transactions.first, JPEG)
       user.sessions.create!
       user.remember(BankTransaction::Name.new(payee: "Blue Bottle", description: ""), Transaction::Categorization.new(category: user.categories.first))
       user.start_import(import_file("personal.csv"))

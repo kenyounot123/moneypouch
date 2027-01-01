@@ -98,6 +98,43 @@ class Transaction::ReceiptableTest < ActiveSupport::TestCase
     assert_equal [ own.key, theirs.key ].sort, stored_keys
   end
 
+  test "a deleted transaction keeps its receipt out of sight" do
+    kept = give_receipt(@row)
+
+    perform_enqueued_jobs { @row.discard }
+
+    assert_not_includes users(:one).transactions, @row
+    assert_equal kept, Transaction.find(@row.id).receipt.blob
+    assert_equal [ kept.key ], stored_keys
+  end
+
+  test "erasing rows takes their receipts and leaves every other row's" do
+    other = users(:two).transactions.create!(name: "Rent", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    plain = users(:one).transactions.create!(name: "Lunch", amount_in_cents: -1_200, occurred_on: "2026-05-01")
+    give_receipt(@row)
+    theirs = give_receipt(other, JPEG)
+
+    perform_enqueued_jobs { Transaction.where(user: users(:one)).erase }
+
+    assert_not Transaction.exists?(user: users(:one))
+    assert_not Transaction.exists?(plain.id)
+    assert_equal theirs, other.reload.receipt.blob
+    assert_equal [ 1, 1, [ theirs.key ] ], [ ActiveStorage::Attachment.count, ActiveStorage::Blob.count, stored_keys ]
+  end
+
+  test "the daily job purges files that nothing has used for two days" do
+    job = YAML.load_file(Rails.root.join("config/recurring.yml")).dig("production", "purge_unused_receipts")
+    stale = travel_to(3.days.ago) { ActiveStorage::Blob.create_and_upload!(io: StringIO.new(PDF), filename: "stale.pdf") }
+    used = travel_to(3.days.ago) { give_receipt(@row) }
+    fresh = travel_to(1.day.ago) { ActiveStorage::Blob.create_and_upload!(io: StringIO.new(PDF), filename: "fresh.pdf") }
+
+    perform_enqueued_jobs { SolidQueue::RecurringJob.perform_now(job["command"]) }
+
+    assert_match(/\Aevery day /, job["schedule"])
+    assert_not ActiveStorage::Blob.exists?(stale.id)
+    assert_equal [ used.key, fresh.key ].sort, stored_keys
+  end
+
   test "keeps its receipt when the tax label comes off" do
     @row.label_for_taxes(tax_labels(:donations))
     kept = give_receipt(@row)
