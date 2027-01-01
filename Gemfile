@@ -38,6 +38,7 @@ gem "geared_pagination", "~> 1.2"
 
 gem "csv", "~> 3.4"
 gem "roo", "~> 4.0"
+gem "rubyzip", "~> 3.0", require: "zip"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

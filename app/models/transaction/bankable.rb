@@ -19,6 +19,10 @@ module Transaction::Bankable
   end
 
   class_methods do
+    def preload_bank_accounts(transactions)
+      ActiveRecord::Associations::Preloader.new(records: transactions, associations: { bank_transaction: :bank_account }).call
+    end
+
     def match_for(amount_in_cents, currency, date)
       matchable
         .where(amount_in_cents:, currency:, occurred_on: (date + MATCH_WINDOW.begin)..(date + MATCH_WINDOW.end))
