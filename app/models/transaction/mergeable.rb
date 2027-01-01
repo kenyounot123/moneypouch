@@ -11,6 +11,7 @@ module Transaction::Mergeable
   def merge_into(bank_rows)
     answer_duplicate(bank_rows, same: true)
     bank_rows.each { |bank_row| bank_row.fill_in_from(self) }
+    hand_receipt_to(bank_rows)
     discard
   end
 
@@ -23,13 +24,19 @@ module Transaction::Mergeable
       if kept?
         fill_in_from(copy)
         update!(excluded: excluded? && copy.excluded?)
+        copy.hand_receipt_to([ self ])
       else
         categorize(copy.categorization) unless paired? && bank_transaction.transfer_partner.linked_transaction.kept?
         update!(note: copy.note, excluded: copy.excluded?, tax_label: copy.tax_label, left_out_of_taxes: copy.left_out_of_taxes?, discarded_at: nil)
+        take_receipt_of(copy)
       end
     end
 
-    copy.destroy!
+    if copy.receipt?
+      copy.discard
+    else
+      copy.destroy!
+    end
   end
 
   def fill_in_from(typed)

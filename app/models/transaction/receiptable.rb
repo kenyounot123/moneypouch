@@ -31,6 +31,32 @@ module Transaction::Receiptable
     end
   end
 
+  def hand_receipt_to(rows)
+    if receipt?
+      transaction do
+        rows.reject(&:receipt?).each { |row| row.update!(receipt: receipt.blob) }
+
+        if rows.any? { |row| row.receipt.blob == receipt.blob }
+          receipt.detach
+        end
+      end
+    end
+  end
+
+  def take_receipt_of(copy)
+    if copy.receipt?
+      transaction do
+        own = receipt.blob
+        receipt.detach
+        copy.hand_receipt_to([ self ])
+
+        if own && own != receipt.blob
+          copy.update!(receipt: own)
+        end
+      end
+    end
+  end
+
   private
     def receipt_type_of(file)
       if file.respond_to?(:tempfile)

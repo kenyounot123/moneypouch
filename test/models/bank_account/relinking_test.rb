@@ -620,6 +620,71 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
     assert_equal({ -13550 => "Donations", -13000 => nil, -1000 => "No" }, tax_answers_by_amount.slice(-13550, -13000, -1000))
   end
 
+  test "after Same account the row you keep has the receipt, whichever copy had it" do
+    replacement = synced_replacement
+    old_rows = @savings.transactions.index_by(&:amount_in_cents)
+    new_rows = replacement.transactions.index_by(&:amount_in_cents)
+    on_old = give_receipt(old_rows[-13550], PDF)
+    on_new = give_receipt(new_rows[-13000], JPEG)
+    own = give_receipt(old_rows[-1000], PNG)
+    other = give_receipt(new_rows[-1000], WEBP)
+
+    carry_on(relinked_report)
+
+    assert_equal({ -13550 => on_old, -13000 => on_new, -1000 => own }, receipts_by_amount.slice(-13550, -13000, -1000))
+    assert_equal other, rows_of(-1000).reject(&:kept?).sole.receipt.blob
+    assert_equal [ on_old, on_new, own, other ].map(&:key).sort, stored_keys
+    assert_equal 1, rows_of(-13000).size
+  end
+
+  test "the copy you kept brings its receipt to the row you had deleted" do
+    replacement = synced_replacement
+    old_rows = @savings.transactions.index_by(&:amount_in_cents)
+    new_rows = replacement.transactions.index_by(&:amount_in_cents)
+    replaced = give_receipt(old_rows[-13550], PDF)
+    replacing = give_receipt(new_rows[-13550], JPEG)
+    old_only = give_receipt(old_rows[-13000], PNG)
+    new_only = give_receipt(new_rows[-1000], WEBP)
+    old_rows.values_at(-13550, -13000, -1000).each(&:discard)
+
+    carry_on(relinked_report)
+
+    assert_equal({ -13550 => replacing, -13000 => old_only, -1000 => new_only }, receipts_by_amount.slice(-13550, -13000, -1000))
+    assert_equal replaced, rows_of(-13550).reject(&:kept?).sole.receipt.blob
+    assert_equal [ replaced, replacing, old_only, new_only ].map(&:key).sort, stored_keys
+    assert_equal 1, rows_of(-1000).size
+  end
+
+  test "a deleted copy keeps its receipt out of sight and loses no file" do
+    replacement = synced_replacement
+    deleted = replacement.transactions.find_by!(amount_in_cents: -13550)
+    receipt = give_receipt(deleted)
+    deleted.discard
+
+    carry_on(relinked_report)
+
+    assert_not @savings.transactions.kept.find_by!(amount_in_cents: -13550).receipt?
+    assert_equal receipt, Transaction.find(deleted.id).receipt.blob
+    assert_not Transaction.find(deleted.id).kept?
+    assert_equal [ receipt.key ], stored_keys
+  end
+
+  test "a relink that fails partway moves no receipt and deletes no file" do
+    replacement = synced_replacement
+    old_row = @savings.transactions.find_by!(amount_in_cents: -13550)
+    new_row = replacement.transactions.find_by!(amount_in_cents: -13000)
+    on_old = give_receipt(old_row, PDF)
+    on_new = give_receipt(new_row, JPEG)
+    BankAccount.define_method(:relink) { |*, **| raise ActiveRecord::Rollback }
+
+    carry_on(relinked_report)
+
+    assert_equal [ on_old, on_new ], [ old_row, new_row ].map { |row| Transaction.find(row.id).receipt.blob }
+    assert_equal [ on_old.key, on_new.key ].sort, stored_keys
+  ensure
+    BankAccount.remove_method(:relink) if BankAccount.instance_methods(false).include?(:relink)
+  end
+
   test "a No still stops suggestions for its name after a sync and a relink" do
     row = @savings.transactions.find_by!(amount_in_cents: -13550)
     users(:one).transactions.create!(name: row.name, amount_in_cents: -100, occurred_on: row.occurred_on - 30).label_for_taxes(tax_labels(:medical))
@@ -1074,6 +1139,14 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
 
     def tax_answers_by_amount
       @savings.transactions.kept.to_h { |row| [ row.amount_in_cents, row.tax_label&.name || ("No" if row.left_out_of_taxes?) ] }
+    end
+
+    def receipts_by_amount
+      @savings.transactions.kept.filter_map { |row| [ row.amount_in_cents, row.receipt.blob ] if row.receipt? }.to_h
+    end
+
+    def rows_of(amount_in_cents)
+      Transaction.where(user: users(:one), amount_in_cents:).to_a
     end
 
     def synced_replacement

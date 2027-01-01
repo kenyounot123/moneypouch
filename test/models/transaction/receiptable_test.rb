@@ -69,6 +69,35 @@ class Transaction::ReceiptableTest < ActiveSupport::TestCase
     service.singleton_class.remove_method(:upload)
   end
 
+  test "a hand-over that fails partway moves nothing and deletes no file" do
+    taker, broken = 2.times.map { users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01") }
+    broken.update_columns(name: "")
+    kept = give_receipt(@row)
+
+    assert_raises ActiveRecord::RecordInvalid do
+      @row.hand_receipt_to([ taker, broken ])
+    end
+    perform_enqueued_jobs
+
+    assert_equal [ kept, nil, nil ], [ @row, taker, broken ].map { |row| Transaction.find(row.id).receipt.blob }
+    assert_equal [ kept.key ], stored_keys
+  end
+
+  test "a trade of receipts that fails partway moves nothing and deletes no file" do
+    copy = users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    own = give_receipt(@row, PDF)
+    theirs = give_receipt(copy, JPEG)
+    copy.update_columns(name: "")
+
+    assert_raises ActiveRecord::RecordInvalid do
+      @row.take_receipt_of(copy)
+    end
+    perform_enqueued_jobs
+
+    assert_equal [ own, theirs ], [ @row, copy ].map { |row| Transaction.find(row.id).receipt.blob }
+    assert_equal [ own.key, theirs.key ].sort, stored_keys
+  end
+
   test "keeps its receipt when the tax label comes off" do
     @row.label_for_taxes(tax_labels(:donations))
     kept = give_receipt(@row)
