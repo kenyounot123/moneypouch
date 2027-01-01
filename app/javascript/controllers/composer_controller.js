@@ -313,7 +313,8 @@ export default class extends Controller {
     const matches = items.filter((item) => item.token.toLowerCase().startsWith(prefix))
     if (!matches.length) return null
 
-    const index = previous?.word.text === word.text ? Math.min(previous.index, matches.length - 1) : 0
+    const typedInFull = matches.findIndex((item) => !item.isNew && item.token.toLowerCase() === prefix)
+    const index = previous?.word.text === word.text ? Math.min(previous.index, matches.length - 1) : Math.max(typedInFull, 0)
     return { kind: "list", marker: word.text[0], word, items: matches, index }
   }
 
