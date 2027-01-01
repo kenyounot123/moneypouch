@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.30.0](https://github.com/kenyounot123/moneypouch/compare/v0.29.1...v0.30.0) (2027-01-01)
+
+
+### Features
+
+* **check-in:** bring up last month and finish it with Done ([#315](https://github.com/kenyounot123/moneypouch/issues/315)) ([d48807c](https://github.com/kenyounot123/moneypouch/commit/d48807c9fe339de5467675ce1eb82f07b7d17694))
+* **check-in:** look back on any finished month on one page ([#313](https://github.com/kenyounot123/moneypouch/issues/313)) ([aabead2](https://github.com/kenyounot123/moneypouch/commit/aabead2c28fe18540c3e821fcf1970c22f2ff655))
+* **check-in:** point out what is worth a look and keep the answers ([#314](https://github.com/kenyounot123/moneypouch/issues/314)) ([6cb60a4](https://github.com/kenyounot123/moneypouch/commit/6cb60a433688d177ef8916a73d238978af79b205))
+* **composer:** type a tax label as !word when adding ([#318](https://github.com/kenyounot123/moneypouch/issues/318)) ([61b552a](https://github.com/kenyounot123/moneypouch/commit/61b552a0f93d008586847adb8aa6cc31f2fd08ad))
+* **receipts:** keep a receipt with a transaction ([#319](https://github.com/kenyounot123/moneypouch/issues/319)) ([f70e659](https://github.com/kenyounot123/moneypouch/commit/f70e6590e46e110d85cb95e3d11f6c97271b7a69))
+* **taxes:** download a year's tax folder as one zip ([#320](https://github.com/kenyounot123/moneypouch/issues/320)) ([93a0d2c](https://github.com/kenyounot123/moneypouch/commit/93a0d2cc3046cb9ac46e227bf784c5c5b12e05b8))
+* **taxes:** label transactions for taxes ([#316](https://github.com/kenyounot123/moneypouch/issues/316)) ([f0ccacd](https://github.com/kenyounot123/moneypouch/commit/f0ccacd984eee2e3cf1f990bc49b3515302ac6b8))
+* **taxes:** see a year of taxes with suggestions from past labels ([#317](https://github.com/kenyounot123/moneypouch/issues/317)) ([e67928f](https://github.com/kenyounot123/moneypouch/commit/e67928fabda450a6ed369f9139108508dec7f9b2))
+
 ## [0.29.1](https://github.com/kenyounot123/moneypouch/compare/v0.29.0...v0.29.1) (2026-12-31)
 
 
