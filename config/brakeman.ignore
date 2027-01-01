@@ -3,20 +3,20 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "efe4067471f68a0ac8ec3d8b7fe048482ee1c6b04bfa34c5868e5f21c232448a",
+      "fingerprint": "44cbf1987250b5fd77394e25f3b09f05ced2a043a572b3e830a8266ee463c2ec",
       "check_name": "SendFile",
       "message": "Model attribute used in file name",
       "file": "app/controllers/taxes/downloads_controller.rb",
       "line": 8,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "send_file(TaxFolder.new(Current.user, params.fetch(:tax_year) do\n params[:year]\n end.to_i).zip.path, :filename => (\"moneypouch-taxes-#{TaxFolder.new(Current.user, params.fetch(:tax_year) do\n params[:year]\n end.to_i).year}.zip\"), :type => \"application/zip\")",
+      "code": "send_file(TaxFolder.new(Current.user, request.path_parameters.values_at(:tax_year, :year).compact.first.to_i).zip.path, :filename => (\"moneypouch-taxes-#{TaxFolder.new(Current.user, request.path_parameters.values_at(:tax_year, :year).compact.first.to_i).year}.zip\"), :type => \"application/zip\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "Taxes::DownloadsController",
         "method": "show"
       },
-      "user_input": "TaxFolder.new(Current.user, params.fetch(:tax_year) do\n params[:year]\n end.to_i).zip.path",
+      "user_input": "TaxFolder.new(Current.user, request.path_parameters.values_at(:tax_year, :year).compact.first.to_i).zip.path",
       "confidence": "Medium",
       "cwe_id": [
         22
