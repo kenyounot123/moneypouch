@@ -22,7 +22,9 @@ ENV RAILS_ENV="production" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so" \
-    SOLID_QUEUE_IN_PUMA="true"
+    SOLID_QUEUE_IN_PUMA="true" \
+    HTTP_READ_TIMEOUT="600" \
+    HTTP_WRITE_TIMEOUT="600"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
