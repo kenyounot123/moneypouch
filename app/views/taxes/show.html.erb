@@ -1,0 +1,82 @@
+<% year = @folder.year %>
+<% content_for :title, "#{year} taxes" %>
+<%= turbo_stream_from Current.user, :transactions %>
+
+<div class="flex min-h-dvh max-md:flex-col">
+  <%= render "shared/sidebar" %>
+
+  <main class="@container flex min-w-0 flex-1 flex-col px-5 py-9 md:px-14">
+    <div class="flex max-w-3xl flex-col gap-10">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-title"><%= year %> taxes</h1>
+          <p class="text-pretty text-secondary">Everything you'll want in one place when you file.</p>
+        </div>
+
+        <%= render "taxes/years", year: %>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <% if @folder.count.positive? %>
+          <p class="text-secondary">In your folder</p>
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p class="text-display" data-field="total"><%= money @folder.spent %></p>
+            <% if @folder.money_in.positive? %>
+              <p class="text-md text-secondary" data-field="money-in"><span class="font-amount text-success"><%= money @folder.money_in %></span> came in</p>
+            <% end %>
+          </div>
+          <p class="text-secondary"><%= pluralize number_with_delimiter(@folder.count), "transaction" %></p>
+        <% else %>
+          <p class="text-md font-medium">Nothing is labelled for <%= year %> yet.</p>
+          <p class="text-pretty text-secondary">Give a transaction a tax label with the folder button on its row, or the Taxes field when you open it.</p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <%= link_to "Go to Transactions", transactions_path, class: "outline-button ml-0" %>
+            <%= link_to "Edit labels", settings_path(anchor: "tax_labels"), class: "header-button" %>
+          </div>
+        <% end %>
+
+        <% if @check_in %>
+          <%= render "shared/accounts_behind", bank_accounts: @check_in.accounts_behind, month: @check_in.month %>
+          <% unless demo? %>
+            <%= render "shared/possible_duplicates", count: @check_in.possible_duplicates_count %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% if @suggestions.any? %>
+        <section class="flex flex-col" aria-labelledby="might-belong-heading">
+          <div class="border-b border-secondary pb-3">
+            <h2 id="might-belong-heading" class="text-heading">Might belong here</h2>
+          </div>
+
+          <ul class="flex flex-col">
+            <%= render partial: "taxes/suggestion", collection: @suggestions.first(TaxesHelper::SUGGESTIONS_SHOWN) %>
+          </ul>
+
+          <% if @suggestions.size > TaxesHelper::SUGGESTIONS_SHOWN %>
+            <p class="pt-3 text-sm text-tertiary"><%= number_with_delimiter(@suggestions.size - TaxesHelper::SUGGESTIONS_SHOWN) %> more after these</p>
+          <% end %>
+        </section>
+      <% end %>
+
+      <% if @folder.count.positive? %>
+        <section class="flex flex-col" aria-labelledby="labels-heading">
+          <div class="flex items-baseline justify-between gap-4 border-b border-secondary pb-3">
+            <h2 id="labels-heading" class="text-heading">Labels</h2>
+            <%= link_to "Edit labels", settings_path(anchor: "tax_labels"), class: "header-button shrink-0" %>
+          </div>
+
+          <%= render partial: "taxes/group", collection: @folder.groups %>
+        </section>
+      <% end %>
+
+      <p class="text-pretty text-sm text-tertiary">MoneyPouch keeps your records together. It doesn't decide what you can deduct or work out what you owe.</p>
+    </div>
+
+    <% if @tax_answered %>
+      <%= render "taxes/answered_toast", transaction: @tax_answered %>
+    <% end %>
+
+    <%= render "transactions/sheet" %>
+  </main>
+</div>

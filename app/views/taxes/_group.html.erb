@@ -1,0 +1,32 @@
+<% tax_label = group.tax_label %>
+<% rows_id = dom_id(tax_label, :rows) %>
+<div id="<%= dom_id tax_label, :folder %>" class="border-b border-secondary last:border-b-0" data-controller="disclosure" data-action="turbo:before-morph-attribute->disclosure#keepOpenThroughMorph">
+  <% summary = capture do %>
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-md font-medium"><%= tax_label.name %></span>
+      <span class="block text-sm text-tertiary"><%= pluralize number_with_delimiter(group.count), "transaction" %></span>
+    </span>
+    <span class="flex shrink-0 flex-col-reverse items-end @md:flex-row @md:items-baseline @md:gap-4">
+      <% if group.money_in.positive? %>
+        <span class="text-sm text-tertiary" data-field="money-in"><span class="font-amount text-success"><%= money group.money_in %></span> came in</span>
+      <% end %>
+      <span class="min-w-22 text-right font-amount" data-field="spent"><%= money group.spent %></span>
+    </span>
+  <% end %>
+
+  <% if group.count.positive? %>
+    <button type="button" aria-expanded="false" aria-controls="<%= rows_id %>" data-disclosure-target="button" data-action="disclosure#toggle"
+      class="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-sm px-2 py-3 text-left hover:bg-level-1">
+      <%= icon_tag "chevron-right", class: "size-3.5 text-tertiary group-aria-expanded:rotate-90" %>
+      <%= summary %>
+    </button>
+
+    <ul id="<%= rows_id %>" hidden data-disclosure-target="panel" class="pb-3 pl-6.5">
+      <%= render partial: "taxes/row", collection: group.transactions, as: :transaction %>
+    </ul>
+  <% else %>
+    <div class="flex items-center gap-3 py-3 pl-6.5">
+      <%= summary %>
+    </div>
+  <% end %>
+</div>

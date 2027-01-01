@@ -1,0 +1,5 @@
+<%= render layout: "shared/toast", locals: { id: dom_id(transaction, :tax_toast) } do %>
+  <span class="min-w-0 text-sm wrap-break-word"><%= tax_answered_sentence transaction %></span>
+  <%= button_to "Undo", transaction_tax_answer_path(transaction), method: :delete, form: { class: "shrink-0" },
+    class: "cursor-pointer rounded-sm px-2 py-1 text-sm font-medium whitespace-nowrap text-secondary hover:bg-level-3 hover:text-primary" %>
+<% end %>

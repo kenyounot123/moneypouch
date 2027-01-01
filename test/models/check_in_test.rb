@@ -229,6 +229,23 @@ class CheckInTest < ActiveSupport::TestCase
     assert_empty check_in_for("2026-12").still_to_cancel
   end
 
+  test "asks about taxes only of someone who has labelled something, as one more step" do
+    add(-1_000, "2026-11-10", "Red Cross", @food)
+    add(-2_000, "2026-12-10", "Red Cross", @food)
+
+    assert_equal [ 1, 1, 0, false ], steps_for("2026-12")
+    assert_not check_in_for("2026-12").asks_about_taxes?
+
+    @user.transactions.find_by!(amount_in_cents: -1_000).label_for_taxes(tax_labels(:donations))
+
+    assert_equal [ 2, 1, 1, false ], steps_for("2026-12")
+    assert_equal [ [ -2_000, "Donations" ] ], check_in_for("2026-12").tax_suggestions.map { |suggestion| [ suggestion.transaction.amount_in_cents, suggestion.tax_label.name ] }
+
+    @user.transactions.find_by!(amount_in_cents: -2_000).leave_out_of_taxes
+
+    assert_equal [ 2, 2, 0, false ], steps_for("2026-12")
+  end
+
   private
     def ready
       CheckIn.ready_for(@user, today: Date.current)

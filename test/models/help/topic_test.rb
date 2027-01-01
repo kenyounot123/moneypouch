@@ -2,7 +2,7 @@ require "test_helper"
 
 class Help::TopicTest < ActiveSupport::TestCase
   test "groups the topics by section in reading order" do
-    assert_equal [ "Adding", "What counts", "Categories", "Searching", "Import", "Bank sync", "Trends", "Check-in", "Your data" ], Help::Topic.sections.keys
+    assert_equal [ "Adding", "What counts", "Categories", "Searching", "Import", "Bank sync", "Trends", "Check-in", "Taxes", "Your data" ], Help::Topic.sections.keys
     assert_equal [ "Type a transaction", "Finish a line faster", "Undo an add", "Fix or delete a transaction" ], Help::Topic.sections["Adding"].map(&:title)
   end
 

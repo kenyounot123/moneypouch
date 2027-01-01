@@ -1,0 +1,16 @@
+<% transaction = suggestion.transaction %>
+<% name_id = dom_id(transaction, :suggestion) %>
+<li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-secondary py-3 last:border-b-0">
+  <div class="min-w-28 flex-1">
+    <p id="<%= name_id %>" class="truncate font-medium"><%= transaction.name %></p>
+    <p class="text-sm text-tertiary"><span class="font-amount <%= money_color transaction.amount_in_cents %>"><%= money_flow transaction.amount_in_cents %></span> · <%= month_and_day transaction.occurred_on %></p>
+  </div>
+  <div class="ml-auto flex max-w-full items-center gap-3">
+    <%= button_to transaction_tax_answer_path(transaction), method: :patch, params: { tax_answer: { tax_label_id: suggestion.tax_label.id } },
+      form: { class: "min-w-0" }, class: "outline-button max-w-full", aria: { describedby: name_id } do %>
+      <span class="truncate">Add to <%= suggestion.tax_label.name %></span>
+    <% end %>
+    <%= button_to "No", transaction_tax_answer_path(transaction), method: :patch, params: { tax_answer: { tax_label_id: "" } },
+      class: "header-button px-1 py-1.5", aria: { describedby: name_id } %>
+  </div>
+</li>

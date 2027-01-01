@@ -23,5 +23,18 @@
         </ul>
       <% end %>
     </li>
+
+    <% if check_in.asks_about_taxes? %>
+      <li class="flex flex-col border-t border-secondary py-4" data-field="tax-suggestions">
+        <% if check_in.tax_suggestions.any? %>
+          <p class="font-medium">Could these help at tax time?</p>
+          <ul class="flex flex-col">
+            <%= render partial: "taxes/suggestion", collection: check_in.tax_suggestions.first(CheckIn::TAX_SUGGESTIONS_SHOWN) %>
+          </ul>
+        <% else %>
+          <p class="font-medium text-tertiary">Nothing left to check for taxes</p>
+        <% end %>
+      </li>
+    <% end %>
   </ul>
 </section>

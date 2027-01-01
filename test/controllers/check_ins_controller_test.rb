@@ -206,6 +206,50 @@ class CheckInsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a", text: /possible duplicate/, count: 0
   end
 
+  test "offers up to three of the month's suggestions, and Undo for the one answered" do
+    [ "Red Cross", "Food Bank", "Shelter", "Radio" ].each_with_index do |name, index|
+      add(-100, "2026-11-01", name).label_for_taxes(tax_labels(:donations))
+      add(-200 - index, "2026-12-#{index + 10}", name)
+    end
+
+    get check_in_url("2026-12")
+
+    assert_select "[data-field=tax-suggestions] p", text: "Could these help at tax time?"
+    assert_select "[data-field=tax-suggestions] li", count: 3
+    assert_select "[data-field=tax-suggestions] button", text: "Add to Donations", count: 3
+
+    newest = @user.transactions.find_by!(amount_in_cents: -203)
+    patch transaction_tax_answer_url(newest), params: { tax_answer: { tax_label_id: "" } }, headers: { "HTTP_REFERER" => check_in_url("2026-12") }
+    follow_redirect!
+
+    assert_select "[data-controller=toast]", text: /Radio left out of taxes/
+    assert_select "[data-field=tax-suggestions] li", count: 3
+
+    @user.transactions.awaiting_tax_answer.each(&:leave_out_of_taxes)
+    get check_in_url("2026-12")
+
+    assert_select "[data-field=tax-suggestions] p", text: "Nothing left to check for taxes"
+  end
+
+  test "leaves taxes out for someone who has labelled nothing" do
+    add(-100, "2026-12-01", "Red Cross")
+
+    get check_in_url("2026-12")
+
+    assert_select "[data-field=tax-suggestions]", count: 0
+  end
+
+  test "the wrapped-up page counts the year's tax folder" do
+    add(-100, "2026-03-01", "Red Cross").label_for_taxes(tax_labels(:donations))
+    add(-200, "2026-12-01", "CVS").label_for_taxes(tax_labels(:medical))
+    post check_in_completion_url("2026-12")
+
+    get check_in_url("2026-12")
+
+    assert_select "li", text: "2 transactions in your 2026 tax folder"
+    assert_select "a[href='#{tax_path(2026)}']", text: "See your tax folder"
+  end
+
   test "runs as many queries for many rows as for few" do
     seed = ->(name) do
       category = @user.categories.create!(name:)

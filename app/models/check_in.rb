@@ -1,6 +1,7 @@
 class CheckIn
   ABOUT_USUAL_CENTS = 2_500
   NEEDING_CATEGORY_SHOWN = 3
+  TAX_SUGGESTIONS_SHOWN = 3
 
   def self.table_name_prefix
     "check_in_"
@@ -161,18 +162,44 @@ class CheckIn
     findings.any?(&:answer)
   end
 
+  def tax_folder
+    @tax_folder ||= TaxFolder.new(@user, month.first_day.year)
+  end
+
+  def asks_about_taxes?
+    if @asks_about_taxes.nil?
+      @asks_about_taxes = @user.transactions.with_tax_label.exists?
+    end
+
+    @asks_about_taxes
+  end
+
+  def tax_suggestions
+    @tax_suggestions ||= tax_folder.suggestions(in_month: month)
+  end
+
   def step_count
-    findings.size + 1
+    steps = findings.size + 1
+
+    if asks_about_taxes?
+      steps += 1
+    end
+
+    steps
   end
 
   def looked_at_count
-    answered = findings.count(&:answer)
+    looked_at = findings.count(&:answer)
 
     if needing_category_count.zero?
-      answered + 1
-    else
-      answered
+      looked_at += 1
     end
+
+    if asks_about_taxes? && tax_suggestions.empty?
+      looked_at += 1
+    end
+
+    looked_at
   end
 
   def left_count

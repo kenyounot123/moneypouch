@@ -5,6 +5,13 @@ module Transaction::Taxable
     belongs_to :tax_label, optional: true
 
     scope :labelled, ->(tax_label) { where(tax_label:) }
+    scope :with_tax_label, -> { where.not(tax_label_id: nil) }
+    scope :tax_answered, -> { where.not(tax_label_id: nil, left_out_of_taxes: false) }
+    scope :awaiting_tax_answer, -> { where(transfer: false, tax_label_id: nil, left_out_of_taxes: false) }
+  end
+
+  def tax_answered?
+    tax_label_id.present? || left_out_of_taxes?
   end
 
   def label_for_taxes(tax_label)

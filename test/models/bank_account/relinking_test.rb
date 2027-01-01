@@ -620,6 +620,28 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
     assert_equal({ -13550 => "Donations", -13000 => nil, -1000 => "No" }, tax_answers_by_amount.slice(-13550, -13000, -1000))
   end
 
+  test "a No still stops suggestions for its name after a sync and a relink" do
+    row = @savings.transactions.find_by!(amount_in_cents: -13550)
+    users(:one).transactions.create!(name: row.name, amount_in_cents: -100, occurred_on: row.occurred_on - 30).label_for_taxes(tax_labels(:medical))
+    users(:one).transactions.create!(name: row.name, amount_in_cents: -200, occurred_on: row.occurred_on - 20)
+    row.leave_out_of_taxes
+
+    sync_again(@access)
+    travel 1.hour
+
+    assert_empty suggestions_named(row.name)
+
+    synced_replacement
+    carry_on(relinked_report)
+
+    assert_empty suggestions_named(row.name)
+
+    row = users(:one).transactions.find_by!(amount_in_cents: -13550)
+    row.forget_tax_answer
+
+    assert_includes suggestions_named(row.name).map { |suggestion| suggestion.transaction.amount_in_cents }, -200
+  end
+
   test "a row you left out of totals counts when its other copy still counted" do
     @savings.transactions.find_by!(amount_in_cents: -13550).exclude
     synced_replacement
@@ -1044,6 +1066,10 @@ class BankAccount::RelinkingTest < ActiveSupport::TestCase
 
     def checking
       @checking ||= @access.bank_accounts.find_by!(external_id: "Demo Checking")
+    end
+
+    def suggestions_named(name)
+      TaxFolder.new(users(:one), 2026).suggestions.select { |suggestion| suggestion.transaction.name == name }
     end
 
     def tax_answers_by_amount

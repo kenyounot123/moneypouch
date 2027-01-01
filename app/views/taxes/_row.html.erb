@@ -1,0 +1,14 @@
+<li id="<%= dom_id transaction %>">
+  <%= link_to edit_transaction_path(transaction), data: { turbo_frame: "sheet" }, class: "-mx-2 flex min-h-10 items-center gap-3 rounded-sm px-2 py-1.5 hover:bg-level-3" do %>
+    <span class="flex min-w-0 flex-1 flex-col @md:flex-row @md:items-center @md:gap-3">
+      <span class="truncate"><%= transaction.name %></span>
+      <span class="flex shrink-0 items-center gap-2 text-sm text-tertiary">
+        <%= month_and_day transaction.occurred_on %>
+        <% if transaction.left_out_of_totals? %>
+          <%= excluded_tag %>
+        <% end %>
+      </span>
+    </span>
+    <span class="shrink-0 font-amount <%= money_color transaction.amount_in_cents %>"><%= money_flow transaction.amount_in_cents %></span>
+  <% end %>
+</li>

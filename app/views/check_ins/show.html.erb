@@ -49,5 +49,9 @@
         <% end %>
       </div>
     <% end %>
+
+    <% if @tax_answered %>
+      <%= render "taxes/answered_toast", transaction: @tax_answered %>
+    <% end %>
   </main>
 </div>
