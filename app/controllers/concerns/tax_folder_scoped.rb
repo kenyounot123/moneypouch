@@ -7,7 +7,7 @@ module TaxFolderScoped
 
   private
     def set_folder
-      year = params.fetch(:tax_year) { params[:year] }
+      year = request.path_parameters.values_at(:tax_year, :year).compact.first
 
       if !year.match?(/\A\d{4}\z/) || year.to_i > Date.current.year
         head :not_found

@@ -12,13 +12,18 @@ class TaxFolder::Archive
   end
 
   def write
-    Tempfile.new([ "tax-folder-", ".zip" ], binmode: true).tap do |file|
-      Zip::OutputStream.open(file.path) do |zip|
-        receipt_paths = add_receipts(zip)
-        add_csv(zip, "Summary.csv", summary_rows)
-        add_csv(zip, "Transactions.csv", transaction_rows(receipt_paths))
-      end
+    file = Tempfile.new([ "tax-folder-", ".zip" ], binmode: true)
+
+    Zip::OutputStream.open(file.path) do |zip|
+      receipt_paths = add_receipts(zip)
+      add_csv(zip, "Summary.csv", summary_rows)
+      add_csv(zip, "Transactions.csv", transaction_rows(receipt_paths))
     end
+
+    file
+  rescue StandardError
+    file&.close!
+    raise
   end
 
   private

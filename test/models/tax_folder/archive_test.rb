@@ -176,7 +176,32 @@ class TaxFolder::ArchiveTest < ActiveSupport::TestCase
     assert_equal few, count_queries { folder.zip.close! }
   end
 
+  test "a zip that fails partway leaves no file behind" do
+    row = add(-2_410, "2026-04-19", "CVS", @medical)
+    give_receipt(row)
+    stored = ActiveStorage::Blob.service.path_for(row.receipt.key)
+    File.chmod(0, stored)
+
+    Dir.mktmpdir do |directory|
+      with_temporary_files_in(directory) do
+        assert_raises(Errno::EACCES) { TaxFolder.new(@user, 2026).zip }
+      end
+
+      assert_empty Dir.children(directory)
+    end
+  ensure
+    File.chmod(0o600, stored)
+  end
+
   private
+    def with_temporary_files_in(directory)
+      before = ENV["TMPDIR"]
+      ENV["TMPDIR"] = directory
+      yield
+    ensure
+      ENV["TMPDIR"] = before
+    end
+
     def add(cents, date, name, tax_label, category: nil, note: nil)
       @user.transactions.create!(amount_in_cents: cents, occurred_on: date, name:, tax_label:, category:, note:)
     end

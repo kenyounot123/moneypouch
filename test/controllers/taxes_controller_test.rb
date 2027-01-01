@@ -30,6 +30,14 @@ class TaxesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tax_url(2027)
   end
 
+  test "takes the year from the address alone" do
+    get tax_url(2026, tax_year: "2025")
+    assert_select "h1", text: "2026 taxes"
+
+    get tax_url(2026, tax_year: [ "2025" ])
+    assert_select "h1", text: "2026 taxes"
+  end
+
   test "answers 404 for a future year and for anything but four digits" do
     %w[ 2028 26 20260 abcd ].each do |year|
       get "/taxes/#{year}"
