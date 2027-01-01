@@ -16,6 +16,10 @@ class BankTransaction < ApplicationRecord
     where(occurred_on: dates).select(:bank_account_id)
   end
 
+  def self.first_occurred_on_by_account
+    group(:bank_account_id).minimum(:occurred_on)
+  end
+
   def self.count_by_name
     unmatched.where(transaction_id: Transaction.kept.select(:id)).group(:name_key).count
   end

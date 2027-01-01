@@ -67,7 +67,53 @@ module CheckInsHelper
     end
   end
 
+  def finding_title(finding)
+    case finding.kind
+    when "charged_again" then "#{finding.name} charged you again"
+    when "new_monthly_charge" then "#{finding.name} looks monthly"
+    when "price_increase" then "#{finding.name} went up"
+    when "large_purchase" then "#{finding.name} was a big one"
+    end
+  end
+
+  def finding_detail(finding)
+    case finding.kind
+    when "charged_again"
+      "You meant to cancel it."
+    when "new_monthly_charge"
+      "#{money finding.amount_in_cents} three months in a row, starting in #{finding.since.strftime("%B")}."
+    when "price_increase"
+      "#{money finding.previous_amount_in_cents} to #{money finding.amount_in_cents}, or #{money finding.rise_in_cents * 12} more a year."
+    when "large_purchase"
+      "#{money finding.amount_in_cents}. #{usually_spent_on finding}"
+    end
+  end
+
+  def answer_label(answer)
+    if answer.to_cancel?
+      "On your cancel list"
+    else
+      "Got it"
+    end
+  end
+
+  def needing_category_heading(count)
+    case count
+    when 0 then "Everything has a category"
+    when 1 then "1 transaction needs a category"
+    else "#{number_with_delimiter count} transactions need a category"
+    end
+  end
+
   private
+    def usually_spent_on(finding)
+      if finding.usual.positive?
+        "#{finding.category.name} is usually about #{money finding.usual, whole: true} a month."
+      else
+        "You don't usually spend on #{finding.category.name}."
+      end
+    end
+
     def more_or_less(difference)
       "#{money(difference.abs, whole: true)} #{difference.positive? ? "more" : "less"}"
     end

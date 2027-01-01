@@ -1,5 +1,10 @@
 class CheckIn
   ABOUT_USUAL_CENTS = 2_500
+  NEEDING_CATEGORY_SHOWN = 3
+
+  def self.table_name_prefix
+    "check_in_"
+  end
 
   Line = Data.define(:category, :spent, :usual) do
     def label
@@ -96,6 +101,47 @@ class CheckIn
 
   def possible_duplicates_count
     @user.possible_duplicates(through: month.range.end).count_in(month.range)
+  end
+
+  def findings
+    @findings ||= begin
+      answers = @user.check_in_answers.about(month).index_by(&:question)
+
+      Findings.new(@user, month, trends:).to_a.map { |finding| finding.with(answer: answers[finding.question]) }
+    end
+  end
+
+  def answer(kind:, name:, amount_in_cents:, to_cancel:)
+    question = [ kind, name.to_s.downcase, amount_in_cents.to_i ]
+    finding = findings.find { |found| found.question == question }
+
+    if finding
+      kept = @user.check_in_answers.about(month).find_or_initialize_by(kind: finding.kind, name: finding.key, amount_in_cents: finding.amount_in_cents)
+      kept.record(to_cancel: finding.charge? && ActiveModel::Type::Boolean.new.cast(to_cancel))
+    end
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
+  def take_back(answer_id)
+    @user.check_in_answers.about(month).find(answer_id).destroy!
+  end
+
+  def needing_category(keeping: nil)
+    in_month = @user.transactions.occurred_in(month.range)
+    ids = in_month.where(id: keeping).ids
+    ids += in_month.needing_category.latest.where.not(id: ids).limit(NEEDING_CATEGORY_SHOWN - ids.size).ids
+
+    in_month.listed.where(id: ids)
+  end
+
+  def needing_category_count
+    @needing_category_count ||= @user.transactions.occurred_in(month.range).needing_category.count
+  end
+
+  def to_cancel?(charge)
+    @to_cancel ||= @user.check_in_answers.to_cancel_by_name
+    @to_cancel.key?(charge.name.downcase)
   end
 
   private

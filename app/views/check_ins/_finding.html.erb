@@ -1,0 +1,19 @@
+<li class="flex gap-3 border-b border-secondary py-4 <%= finding.answer ? "items-center" : "flex-col @md:flex-row @md:items-center" %>">
+  <div class="min-w-0 flex-1">
+    <p class="font-medium wrap-break-word <%= "text-tertiary" if finding.answer %>"><%= finding_title finding %></p>
+    <p class="text-sm text-tertiary"><%= finding.answer ? answer_label(finding.answer) : finding_detail(finding) %></p>
+  </div>
+
+  <div class="flex shrink-0 items-center gap-3">
+    <% if finding.answer %>
+      <%= icon_tag "check", class: "text-success" %>
+      <%= button_to "Undo", check_in_answer_path(month_param(month), finding.answer), method: :delete, class: "header-button" %>
+    <% else %>
+      <% question = { kind: finding.kind, name: finding.key, amount_in_cents: finding.amount_in_cents } %>
+      <%= button_to "Got it", check_in_answers_path(month_param(month)), params: { answer: question.merge(to_cancel: false) }, class: "outline-button" %>
+      <% if finding.charge? %>
+        <%= button_to "I'll cancel", check_in_answers_path(month_param(month)), params: { answer: question.merge(to_cancel: true) }, class: "outline-button" %>
+      <% end %>
+    <% end %>
+  </div>
+</li>

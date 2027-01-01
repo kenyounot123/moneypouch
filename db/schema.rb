@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_032751) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_222754) do
   create_table "bank_account_former_ids", force: :cascade do |t|
     t.integer "bank_account_id", null: false
     t.integer "simplefin_access_id", null: false
@@ -75,6 +75,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_032751) do
     t.boolean "excluded", default: false, null: false
     t.index "user_id, lower(name)", name: "index_categories_on_user_id_and_lower_name", unique: true
     t.index ["import_id"], name: "index_categories_on_import_id"
+  end
+
+  create_table "check_in_answers", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.date "month", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.integer "amount_in_cents", null: false
+    t.boolean "to_cancel", default: false, null: false
+    t.date "answered_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "month", "kind", "name", "amount_in_cents"], name: "index_check_in_answers_one_per_finding", unique: true
+    t.check_constraint "NOT (to_cancel AND kind = 'large_purchase')", name: "large_purchase_is_not_cancelled"
+    t.check_constraint "amount_in_cents > 0", name: "answer_amount_is_positive"
+    t.check_constraint "kind IN ('charged_again', 'new_monthly_charge', 'price_increase', 'large_purchase')", name: "answer_kind_is_known"
+    t.check_constraint "month = date(month, 'start of month')", name: "answer_month_is_a_first_day"
   end
 
   create_table "duplicate_answers", force: :cascade do |t|
@@ -200,6 +217,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_032751) do
   add_foreign_key "bank_transactions", "transactions"
   add_foreign_key "categories", "imports", on_delete: :nullify
   add_foreign_key "categories", "users"
+  add_foreign_key "check_in_answers", "users"
   add_foreign_key "duplicate_answers", "bank_transactions", on_delete: :cascade
   add_foreign_key "duplicate_answers", "transactions", column: "typed_transaction_id", on_delete: :cascade
   add_foreign_key "imports", "users"

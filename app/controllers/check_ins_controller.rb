@@ -1,11 +1,8 @@
 class CheckInsController < ApplicationController
-  def show
-    month = Period.month(params[:month], today: Date.current)
+  include CheckInScoped
 
-    if month.current?
-      head :not_found
-    else
-      @check_in = CheckIn.new(Current.user, month)
-    end
+  def show
+    @categories = Current.user.categories.alphabetically
+    @needing_category = @check_in.needing_category(keeping: flash[:categorized_id])
   end
 end

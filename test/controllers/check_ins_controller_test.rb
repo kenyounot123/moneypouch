@@ -125,6 +125,60 @@ class CheckInsControllerTest < ActionDispatch::IntegrationTest
     assert_equal before, css_select("main").to_s
   end
 
+  test "lists what is worth a look in words, with buttons to answer" do
+    pets = @user.categories.create!(name: "Pets")
+    add(-100, "2026-09-15", "Coffee", @food)
+    [ "2026-09-07", "2026-10-07", "2026-11-07" ].each { |on| add(-1_549, on, "Netflix") }
+    add(-1_799, "2026-12-07", "Netflix")
+    [ "2026-10-09", "2026-11-09", "2026-12-09" ].each { |on| add(-1_299, on, "Duolingo") }
+    add(-48_600, "2026-12-11", "Paws & Co Vet", pets)
+
+    get check_in_url("2026-12")
+
+    section = "section[aria-labelledby=worth-a-look-heading]"
+    assert_select "#{section} p", text: "Duolingo looks monthly"
+    assert_select "#{section} p", text: "$12.99 three months in a row, starting in October."
+    assert_select "#{section} p", text: "Netflix went up"
+    assert_select "#{section} p", text: "$15.49 to $17.99, or $30.00 more a year."
+    assert_select "#{section} p", text: "Paws & Co Vet was a big one"
+    assert_select "#{section} p", text: "$486.00. You don't usually spend on Pets."
+    assert_select "#{section} button", text: "Got it", count: 3
+    assert_select "#{section} button", text: "I'll cancel", count: 2
+
+    [ "2026-10", "2026-11" ].each { |month| add(-6_200, "#{month}-11", "Kibble", pets) }
+    get check_in_url("2026-12")
+
+    assert_select "#{section} p", text: "$486.00. Pets is usually about $62 a month."
+  end
+
+  test "lists the newest three without a category, and keeps the one just given a category" do
+    rows = (1..4).map { |day| add(-100, "2026-12-0#{day}", "Mystery #{day}") }
+
+    get check_in_url("2026-12")
+
+    assert_select "[data-field=needing-category] p", text: "4 transactions need a category"
+    assert_select "[data-field=needing-category] li [data-field=name], [data-field=needing-category] li p.font-medium", count: 3
+    assert_select "[data-field=needing-category] a[href='#{transactions_path(q: "? @2026-12")}']", text: "Show all"
+
+    patch transaction_categorization_url(rows[2]), params: { categorization: { category: "Food", transfer: "0" } },
+      headers: { "HTTP_REFERER" => check_in_url("2026-12") }
+    assert_redirected_to check_in_url("2026-12")
+    follow_redirect!
+
+    assert_select "[data-field=needing-category] p", text: "3 transactions need a category"
+    assert_select "##{ActionView::RecordIdentifier.dom_id(rows[2])}"
+    assert_select "##{ActionView::RecordIdentifier.dom_id(rows[0])}", count: 0
+  end
+
+  test "says everything has a category once it does" do
+    add(-100, "2026-12-01", "Dinner", @food)
+
+    get check_in_url("2026-12")
+
+    assert_select "[data-field=needing-category] p", text: "Everything has a category"
+    assert_select "[data-field=needing-category] a", count: 0
+  end
+
   test "says so when a month has nothing in it" do
     get check_in_url("2026-12")
 

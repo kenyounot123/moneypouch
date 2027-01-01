@@ -63,6 +63,7 @@ class User::SandboxTest < ActiveSupport::TestCase
       user.sessions.create!
       user.remember(BankTransaction::Name.new(payee: "Blue Bottle", description: ""), Transaction::Categorization.new(category: user.categories.first))
       user.start_import(import_file("personal.csv"))
+      user.check_in_answers.create!(month: "2026-12-01", kind: "large_purchase", name: "ikea", amount_in_cents: 24_000, answered_on: "2027-01-02")
 
       access = connect_simplefin(user)
       activate(access)
@@ -70,6 +71,7 @@ class User::SandboxTest < ActiveSupport::TestCase
       assert user.bank_transactions.any?, "the sandbox has bank rows to delete"
       assert user.rules.any?, "the sandbox has a rule to delete"
       assert user.imports.any?, "the sandbox has an import to delete"
+      assert user.check_in_answers.any?, "the sandbox has a check-in answer to delete"
     end
 
     def row_counts

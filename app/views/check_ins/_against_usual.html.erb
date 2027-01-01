@@ -1,6 +1,6 @@
 <% lines = check_in.lines %>
 <% bars = CheckInsHelper::Bars.for(lines) %>
-<section class="flex min-w-0 flex-[1.3] flex-col gap-4" aria-labelledby="against-usual-heading">
+<section class="flex min-w-0 flex-col gap-4" aria-labelledby="against-usual-heading">
   <div class="flex items-baseline justify-between gap-4 border-b border-secondary pb-3">
     <h2 id="against-usual-heading" class="text-heading">Against your usual</h2>
     <% if lines.any?(&:usual) %>
