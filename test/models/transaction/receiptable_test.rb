@@ -69,6 +69,21 @@ class Transaction::ReceiptableTest < ActiveSupport::TestCase
     service.singleton_class.remove_method(:upload)
   end
 
+  test "absorbing a copy that shares its file leaves no hidden row holding it" do
+    copy = users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    shared = give_receipt(@row)
+    copy.update!(receipt: shared)
+
+    perform_enqueued_jobs { @row.absorb(copy) }
+
+    assert_not Transaction.exists?(copy.id)
+    assert_equal [ shared.key ], stored_keys
+
+    perform_enqueued_jobs { Transaction.find(@row.id).remove_receipt }
+
+    assert_equal [ 0, 0, [] ], [ ActiveStorage::Attachment.count, ActiveStorage::Blob.count, stored_keys ]
+  end
+
   test "a hand-over that fails partway moves nothing and deletes no file" do
     taker, broken = 2.times.map { users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01") }
     broken.update_columns(name: "")
