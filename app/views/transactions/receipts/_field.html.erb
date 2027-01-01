@@ -1,0 +1,22 @@
+<%# locals: (transaction:, error: nil) %>
+<div id="<%= dom_id transaction, :receipt %>" class="flex flex-col gap-1">
+  <div class="flex min-h-9 items-center justify-between gap-3">
+    <p class="text-sm text-secondary">Receipt</p>
+    <% if demo? %>
+      <p class="text-sm text-tertiary">Not available in the demo</p>
+    <% elsif transaction.receipt? %>
+      <div class="flex items-center gap-2">
+        <%= link_to "Open", transaction_receipt_path(transaction), target: "_blank", rel: "noopener", class: "outline-button ml-0" %>
+        <%= render "transactions/receipts/upload", transaction:, text: "Replace", accessible_name: "Replace receipt", id: "sheet_receipt", class_name: "outline-button ml-0" %>
+        <%= button_to "Remove", transaction_receipt_path(transaction), method: :delete, aria: { label: "Remove receipt" },
+          form: { data: { sheet_stays: true, turbo_confirm: "Remove the receipt from #{transaction.name}?" } },
+          class: "cursor-pointer rounded-sm py-1.5 pl-2 text-sm font-medium text-danger" %>
+      </div>
+    <% else %>
+      <%= render "transactions/receipts/upload", transaction:, text: "Add receipt", accessible_name: "Add receipt", id: "sheet_receipt", class_name: "outline-button ml-0" %>
+    <% end %>
+  </div>
+  <% if error %>
+    <p role="alert" class="text-right text-sm text-danger"><%= error %></p>
+  <% end %>
+</div>

@@ -55,6 +55,8 @@
       </span>
     <% end %>
 
+    <%= render "transactions/receipts/field", transaction: @transaction %>
+
     <div class="flex flex-col gap-2">
       <%= label_tag "sheet_note", "Note", class: "text-sm text-secondary" %>
       <%= text_field_tag "transaction[note]", @fields[:note], id: "sheet_note", form: "sheet_edit", placeholder: "Add a note", autocomplete: "off", class: field_class %>

@@ -238,6 +238,54 @@ class Transaction::DuplicatesTest < ActiveSupport::TestCase
     assert_equal [ tax_labels(:medical) ] * 2, [ from_bank("first"), from_bank("second") ].map(&:tax_label)
   end
 
+  test "Same transaction lets every bank row open the typed row's receipt, and removing it from one leaves the other" do
+    sync bank_row("first", -4_820, 10), bank_row("second", -1_737, 10)
+    groceries = typed("Groceries", -6_557, 10)
+    kept = give_receipt(groceries)
+
+    perform_enqueued_jobs { @user.merge_duplicate(groceries.id, bank_ids("first", "second")) }
+
+    assert_equal [ PDF, PDF ], [ from_bank("first"), from_bank("second") ].map { |row| row.receipt.download }
+    assert_not Transaction.find(groceries.id).receipt?
+    assert_equal [ kept.key ], stored_keys
+
+    perform_enqueued_jobs { from_bank("first").receipt.purge_later }
+
+    assert_not from_bank("first").receipt?
+    assert_equal PDF, from_bank("second").receipt.download
+    assert_equal [ kept.key ], stored_keys
+
+    perform_enqueued_jobs { from_bank("second").receipt.purge_later }
+
+    assert_equal [ 0, 0, [] ], [ ActiveStorage::Attachment.count, ActiveStorage::Blob.count, stored_keys ]
+  end
+
+  test "Same transaction leaves a bank row its own receipt and deletes neither file" do
+    sync bank_row("lunch", -1_100, 10)
+    lunch = typed("Lunch", -1_100, 12)
+    typed_file = give_receipt(lunch, PDF)
+    bank_file = give_receipt(from_bank("lunch"), JPEG)
+
+    perform_enqueued_jobs { @user.merge_duplicate(lunch.id, bank_ids("lunch")) }
+
+    assert_equal bank_file, from_bank("lunch").receipt.blob
+    assert_equal typed_file, Transaction.find(lunch.id).receipt.blob
+    assert_equal [ typed_file.key, bank_file.key ].sort, stored_keys
+  end
+
+  test "Same transaction gives the typed receipt only to the bank rows without one" do
+    sync bank_row("first", -4_820, 10), bank_row("second", -1_737, 10)
+    groceries = typed("Groceries", -6_557, 10)
+    typed_file = give_receipt(groceries, PDF)
+    own_file = give_receipt(from_bank("first"), JPEG)
+
+    perform_enqueued_jobs { @user.merge_duplicate(groceries.id, bank_ids("first", "second")) }
+
+    assert_equal [ own_file, typed_file ], [ from_bank("first"), from_bank("second") ].map { |row| row.receipt.blob }
+    assert_not Transaction.find(groceries.id).receipt?
+    assert_equal [ typed_file.key, own_file.key ].sort, stored_keys
+  end
+
   test "Same transaction gives Medical when one copy says No and the other Medical" do
     sync bank_row("first", -1_100, 10, "Pharmacy"), bank_row("second", -1_200, 10, "Clinic")
     from_bank("first").leave_out_of_taxes

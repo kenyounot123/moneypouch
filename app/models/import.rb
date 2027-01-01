@@ -68,6 +68,14 @@ class Import < ApplicationRecord
     )
   end
 
+  def receipts_lost_to_undo
+    rows_undo_removes.kept.with_receipt.count
+  end
+
+  def tax_labels_lost_to_undo
+    rows_undo_removes.kept.with_tax_label.count
+  end
+
   def latest_occurred_on
     transactions.maximum(:occurred_on)
   end
@@ -85,7 +93,7 @@ class Import < ApplicationRecord
   def undo
     Transaction.broadcasting_once_for(user) do
       transaction do
-        transactions.matchable.delete_all
+        rows_undo_removes.erase
         created_categories.unused.destroy_all
         destroy!
       end
@@ -93,6 +101,10 @@ class Import < ApplicationRecord
   end
 
   private
+    def rows_undo_removes
+      transactions.matchable
+    end
+
     def reading
       @reading ||= Import::Reading.new(sheet:, columns:, category_names:, money_in_names:, user:)
     end

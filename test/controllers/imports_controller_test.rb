@@ -54,6 +54,32 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?][data-turbo-confirm=?] button", import_path(@user.latest_import), "Remove the 11 transactions from personal.csv?", text: "Undo"
   end
 
+  test "Undo says how many receipts and tax labels are deleted with the rows it will remove" do
+    import = @user.start_import(import_file("personal.csv"))
+    import.complete
+    rows = import.transactions.order(:id).to_a
+    rows.first(2).each { |row| give_receipt(row) }
+    rows.first(5).each { |row| row.label_for_taxes(tax_labels(:medical)) }
+    give_receipt(rows.last)
+    rows.last.label_for_taxes(tax_labels(:medical))
+    rows.last.discard
+
+    get new_import_url
+
+    assert_select "form[action=?][data-turbo-confirm=?]", import_path(import),
+      "Remove the 11 transactions from personal.csv? 2 receipts and 5 tax labels are deleted with them."
+  end
+
+  test "Undo names a single loss in the singular, and only what there is" do
+    import = @user.start_import(import_file("personal.csv"))
+    import.complete
+    give_receipt(import.transactions.first)
+
+    get new_import_url
+
+    assert_select "form[data-turbo-confirm=?]", "Remove the 11 transactions from personal.csv? 1 receipt is deleted with them."
+  end
+
   test "Undo removes the import's rows, and pressing it again still lands on the Import page" do
     import = @user.start_import(import_file("personal.csv"))
     import.complete

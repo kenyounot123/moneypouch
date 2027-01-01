@@ -1,0 +1,16 @@
+<%# locals: (transaction:, error: nil) %>
+<% control_id = dom_id(transaction, :row_receipt_control) %>
+<div id="<%= dom_id transaction, :row_receipt %>" class="relative flex flex-wrap items-center gap-x-3 @md:ml-auto">
+  <% if error %>
+    <p role="alert" class="text-danger"><%= error %></p>
+  <% end %>
+  <% if transaction.receipt? %>
+    <%= link_to transaction_receipt_path(transaction), id: control_id, target: "_blank", rel: "noopener", aria: { label: "Receipt for #{transaction.name}" },
+      class: "header-button -my-1 flex items-center gap-1.5 rounded-sm py-1" do %>
+      <%= icon_tag "check", class: "size-3.5 text-success" %>Receipt
+    <% end %>
+  <% else %>
+    <%= render "transactions/receipts/upload", transaction:, text: "Add receipt", accessible_name: "Add receipt for #{transaction.name}", id: control_id,
+      class_name: "header-button -my-1 rounded-sm py-1 whitespace-nowrap" %>
+  <% end %>
+</div>

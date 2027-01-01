@@ -7,6 +7,7 @@ require_relative "test_helpers/bank_sync_test_helper"
 require_relative "test_helpers/import_test_helper"
 require_relative "test_helpers/demo_test_helper"
 require_relative "test_helpers/query_count_test_helper"
+require_relative "test_helpers/receipt_test_helper"
 
 module ActiveSupport
   class TestCase

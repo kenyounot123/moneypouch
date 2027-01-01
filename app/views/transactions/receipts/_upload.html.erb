@@ -1,0 +1,9 @@
+<%# locals: (transaction:, text:, accessible_name:, id:, class_name:) %>
+<%= form_with url: transaction_receipt_path(transaction), method: :patch, scope: :receipt, multipart: true, class: "group flex", data: { sheet_stays: true } do |form| %>
+  <label class="relative has-focus-visible:ring-3 has-focus-visible:ring-focus/22 <%= class_name %>">
+    <span class="group-aria-busy:hidden"><%= text %></span>
+    <span class="hidden group-aria-busy:inline">Adding…</span>
+    <%= form.file_field :file, id:, accept: Transaction.receipt_types.join(","), aria: { label: accessible_name },
+      data: { controller: "auto-submit", action: "change->auto-submit#submit" }, class: "absolute inset-0 cursor-pointer opacity-0" %>
+  </label>
+<% end %>

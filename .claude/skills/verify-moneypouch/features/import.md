@@ -22,7 +22,7 @@ What a user sees and what to select. The rules behind it live in code: reading f
   - At 390px names truncate and amounts never wrap.
 - Footer: `You can undo the whole import later.` and `Import 11 ↵`. With nothing to add the button is disabled as `Import 0 ↵` and the note says why.
 - After Import: `/transactions` on the newest month the file added to, with a toast `Imported 11 transactions from personal.csv` and `Undo`, 24px from the bottom and centered on `main`. The text wraps instead of truncating. Back into a step of a finished import lands on the Import page.
-- Undo asks `Remove the 11 transactions from personal.csv?`, removes the rows and the categories only the import created, and lands on the Import page. A row a bank sync has matched since stays, with its category.
+- Undo asks `Remove the 11 transactions from personal.csv?`, followed by `2 receipts and 5 tax labels are deleted with them.` when the kept rows it will remove have any (`Import#receipts_lost_to_undo`, `Import#tax_labels_lost_to_undo`). It removes the rows with their receipt files and the categories only the import created, and lands on the Import page. A row a bank sync has matched since stays, with its category.
 - A row the bank already added under another name or day does come in, and the review page offers it as a possible duplicate, see [bank-sync.md](bank-sync.md). The ways into Import from an empty Overview are in [overview.md](overview.md).
 
 ## How to get to it (user POV)
