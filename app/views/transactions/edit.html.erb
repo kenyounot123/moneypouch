@@ -46,6 +46,15 @@
         class: "flex h-11 w-full cursor-text items-center rounded-md border border-primary bg-level-2 px-3 text-md hover:border-(--ring-color-focus) #{@transaction.categorization.none? ? "text-tertiary" : "text-primary"}" %></span>
     </div>
 
+    <%= form_with url: transaction_tax_answer_path(@transaction), method: :patch, class: "flex flex-col gap-2", data: { controller: "tax-answer", turbo_frame: "_top" } do %>
+      <%= label_tag "sheet_taxes", "Taxes", class: "text-sm text-secondary" %>
+      <span class="relative flex">
+        <%= select_tag "tax_answer[tax_label_id]", tax_field_options(@transaction, @tax_labels), id: "sheet_taxes",
+          data: { action: "change->tax-answer#pick" }, class: "#{field_class} cursor-pointer appearance-none pr-9" %>
+        <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-tertiary" aria-hidden="true">▾</span>
+      </span>
+    <% end %>
+
     <div class="flex flex-col gap-2">
       <%= label_tag "sheet_note", "Note", class: "text-sm text-secondary" %>
       <%= text_field_tag "transaction[note]", @fields[:note], id: "sheet_note", form: "sheet_edit", placeholder: "Add a note", autocomplete: "off", class: field_class %>

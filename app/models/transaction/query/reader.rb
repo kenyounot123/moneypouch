@@ -4,6 +4,7 @@ class Transaction::Query::Reader
   TOKENS = [
     [ /\A#(.*)\z/, :category ],
     [ /\Ain:(.*)\z/i, :account ],
+    [ /\A!(.*)\z/, :tax_label ],
     [ /\A([<>])\$?#{NUMBER}\z/, :compared ],
     [ /\A\$?#{NUMBER}\.\.\$?#{NUMBER}\z/, :between ],
     [ /\A(?:=\$?|\$)#{NUMBER}\z/, :exactly ],
@@ -61,6 +62,16 @@ class Transaction::Query::Reader
         clause(:category, raw, category.name, ->(transactions) { transactions.in_category(category) })
       else
         problem(:category, raw, "No category matches “#{match[1]}”.")
+      end
+    end
+
+    def tax_label(raw, match)
+      tax_label = user.tax_labels.closest_to(match[1])
+
+      if tax_label
+        clause(:tax_label, raw, "Taxes: #{tax_label.name}", ->(transactions) { transactions.labelled(tax_label) })
+      else
+        problem(:tax_label, raw, "No tax label matches “#{match[1]}”.")
       end
     end
 

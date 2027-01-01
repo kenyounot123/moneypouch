@@ -61,7 +61,8 @@
       <% end %>
     </nav>
 
-    <div class="flex flex-col" data-controller="category-picker" data-category-picker-categories-value="<%= picker_categories @categories %>">
+    <div class="flex flex-col" data-controller="category-picker tax-answer" data-category-picker-categories-value="<%= picker_categories @categories %>">
+      <%= render "transactions/tax_menu", tax_labels: @tax_labels %>
       <% if @listing.count.positive? %>
         <div class="hidden items-center gap-4 border-b border-primary pb-2 text-xs text-tertiary @xl:flex" aria-hidden="true">
           <p class="w-24 shrink-0">Date</p>

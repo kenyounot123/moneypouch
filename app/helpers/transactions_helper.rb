@@ -5,6 +5,7 @@ module TransactionsHelper
     amount: "bg-level-3 text-amount",
     status: "bg-highlight/40 text-primary",
     account: "bg-level-3 text-primary",
+    tax_label: "bg-level-3 text-primary",
     text: "bg-level-3 text-primary"
   }
 
@@ -59,6 +60,10 @@ module TransactionsHelper
     bank_accounts.map { |account| { name: account.full_name, token: Transaction::Query.account_token(account) } }.to_json
   end
 
+  def search_tax_labels(tax_labels)
+    tax_labels.map { |tax_label| { name: tax_label.name, token: Transaction::Query.tax_label_token(tax_label) } }.to_json
+  end
+
   def amount_color(transaction)
     if transaction.counted?
       money_color(transaction.amount_in_cents)
@@ -85,6 +90,27 @@ module TransactionsHelper
 
   def picker_categories(categories)
     categories.map { |category| [ category.name, category.income? ] }.to_json
+  end
+
+  def tax_tag(transaction, **options)
+    quiet_tag "Taxes: #{transaction.tax_label.name}", **options
+  end
+
+  def tax_choice(transaction)
+    if transaction.left_out_of_taxes?
+      ""
+    else
+      transaction.tax_label_id
+    end
+  end
+
+  def tax_field_options(transaction, tax_labels)
+    options = [
+      [ "Not answered", "unanswered", { data: { clears: true } } ],
+      *tax_labels.map { |tax_label| [ tax_label.name, tax_label.id ] },
+      [ "Not for taxes", "" ]
+    ]
+    options_for_select(options, tax_choice(transaction) || "unanswered")
   end
 
   def row_marker(label)

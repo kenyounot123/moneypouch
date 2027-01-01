@@ -12,7 +12,7 @@ class Transaction::Query
   end
 
   NEEDS = "?"
-  ORED = %i[ category account ]
+  ORED = %i[ category account tax_label ]
   SINGLE = %i[ amount date ]
 
   def self.parse(string, user:, today:)
@@ -34,6 +34,10 @@ class Transaction::Query
   def self.reaches?(category, categories)
     key = squash(category.name)
     key.present? && categories.find { |other| squash(other.name) == key } == category
+  end
+
+  def self.tax_label_token(tax_label)
+    "!#{squash(tax_label.name)}"
   end
 
   def self.account_token(bank_account)

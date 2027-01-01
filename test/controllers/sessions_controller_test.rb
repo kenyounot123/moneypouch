@@ -11,6 +11,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new sends a fresh server to create account" do
     Transaction.delete_all
     Category.delete_all
+    TaxLabel.delete_all
     Session.delete_all
     User.delete_all
 
@@ -35,6 +36,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new in the demo stays put on a server with no accounts" do
     Transaction.delete_all
     Category.delete_all
+    TaxLabel.delete_all
     Session.delete_all
     User.delete_all
 

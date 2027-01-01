@@ -9,6 +9,7 @@ class TransactionsController < ApplicationController
     @listing = Transaction::Listing.new(Current.user.transactions, period: @month, query: @query, before:, sort: @sort, number: page_number)
     @import = Current.user.imports.completed.find_by(id: flash[:import_id])
     @categories = Current.user.categories.alphabetically
+    @tax_labels = Current.user.tax_labels.alphabetically
     @bank_accounts = Current.user.bank_accounts.order(:name)
     @category_counts = Current.user.transactions.group(:category_id).count
     @simplefin_access = Current.user.simplefin_access
@@ -18,6 +19,7 @@ class TransactionsController < ApplicationController
 
   def edit
     @categories = Current.user.categories.alphabetically
+    @tax_labels = Current.user.tax_labels.alphabetically
     @fields = { name: @transaction.name, amount: editable_amount(@transaction.amount_in_cents), occurred_on: @transaction.occurred_on.iso8601, note: @transaction.note }
   end
 
@@ -36,6 +38,7 @@ class TransactionsController < ApplicationController
     else
       @transaction.restore_attributes
       @categories = Current.user.categories.alphabetically
+      @tax_labels = Current.user.tax_labels.alphabetically
       render turbo_stream: turbo_stream.replace("sheet", template: "transactions/edit", formats: :html), status: :unprocessable_entity
     end
   end

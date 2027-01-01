@@ -7,6 +7,7 @@ class Transaction::DownloadTest < ActiveSupport::TestCase
     one.transactions.create!(name: "Ramen, \"spicy\"", amount_in_cents: -1_825, occurred_on: "2026-10-03", note: "With Jo and Sam\n\n  Split it three ways", category: categories(:food))
     one.transactions.create!(name: "Blue Bottle", amount_in_cents: -550, occurred_on: "2026-10-01", category: categories(:food))
     one.transactions.create!(name: "To savings", amount_in_cents: -50_000, occurred_on: "2026-10-04", transfer: true)
+    one.transactions.create!(name: "Pharmacy", amount_in_cents: -3_460, occurred_on: "2026-10-05").label_for_taxes(tax_labels(:medical))
 
     import = users(:two).imports.create!(file: upload("download.csv", one.transactions.to_csv))
     import.complete
@@ -27,6 +28,17 @@ class Transaction::DownloadTest < ActiveSupport::TestCase
     assert_no_difference -> { Transaction.count } do
       import.complete
     end
+  end
+
+  test "a download ends with the tax label, blank for a row without one" do
+    one = users(:one)
+    transactions(:coffee).label_for_taxes(tax_labels(:medical))
+    transactions(:paycheck).leave_out_of_taxes
+
+    rows = CSV.parse(one.transactions.to_csv, headers: true)
+
+    assert_equal "Tax label", rows.headers.last
+    assert_equal({ "Blue Bottle" => "Medical", "Paycheck" => nil }, rows.to_h { |row| [ row["Name"], row["Tax label"] ] })
   end
 
   private

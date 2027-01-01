@@ -26,6 +26,7 @@ const SWATCHES = {
   amount: "bg-current text-amount",
   status: "bg-highlight",
   account: "bg-data",
+  tax_label: "bg-current text-secondary",
   text: "bg-data-soft",
 }
 
@@ -34,7 +35,7 @@ let refocus = false
 
 export default class extends Controller {
   static targets = ["form", "query", "token", "remove", "input", "popup"]
-  static values = { categories: Array, accounts: Array, suggestionsUrl: String, today: String }
+  static values = { categories: Array, accounts: Array, taxLabels: Array, suggestionsUrl: String, today: String }
 
   connect() {
     this.options = []
@@ -205,6 +206,7 @@ export default class extends Controller {
     return {
       categories: this.categoriesValue,
       accounts: this.accountsValue,
+      taxLabels: this.taxLabelsValue,
       merchants: merchants ?? [],
       today: parseDay(this.todayValue),
       present: new Set(this.raws),

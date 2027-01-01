@@ -21,7 +21,7 @@ class Transaction::Listing
   end
 
   def transactions
-    @transactions_on_page ||= sort.order(page.transactions.listed).includes(bank_transaction: [ :bank_account, { transfer_partner: :bank_account } ])
+    @transactions_on_page ||= sort.order(page.transactions.listed).includes(:tax_label, bank_transaction: [ :bank_account, { transfer_partner: :bank_account } ])
   end
 
   def count

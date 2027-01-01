@@ -489,7 +489,7 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
       get transactions_url
     end
 
-    assert_select "[data-controller=category-picker][data-category-picker-categories-value=?]", [ [ "Food", false ], [ "Income", true ] ].to_json
+    assert_select "[data-controller~=category-picker][data-category-picker-categories-value=?]", [ [ "Food", false ], [ "Income", true ] ].to_json
     assert_select "li##{ActionView::RecordIdentifier.dom_id(transactions(:paycheck))} button[data-category-picker-url-param=?]",
       transaction_categorization_path(transactions(:paycheck)), text: "Income"
     assert_select "li##{ActionView::RecordIdentifier.dom_id(transactions(:paycheck))} button[data-category-picker-category-param=Income][data-category-picker-money-in-param=true]"

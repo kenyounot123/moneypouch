@@ -12,6 +12,7 @@
 - [add-transaction.md](add-transaction.md). The composer and demo data.
 - [transactions.md](transactions.md). The month ledger at `/transactions`: totals, month switcher, token search, column sort, day-grouped rows, and the edit sheet.
 - [categories.md](categories.md). The Categories list and a category's page: the span of months, sections, aligned columns, the Manage menu, month bars, and the empty span.
+- [tax-labels.md](tax-labels.md). The tax answer on a row: the folder menu, the `Taxes: …` tag, the sheet's `Taxes` field, and the `Tax labels` section in Settings.
 - [rules.md](rules.md). The Rules page at `/rules`: how a rule works, each rule's name, category, and count, changing one with the picker, Forget, and the empty state.
 - [trends.md](trends.md). The Trends page: Year at a glance, Recurring charges, Good news, Income, and the two-month empty state.
 - [check-in.md](check-in.md). A finished month on one page at `/check-in/YYYY-MM`: net, each category against its usual, what is coming up, late bank accounts, and possible duplicates.

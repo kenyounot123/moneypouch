@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resource :exclusion, only: %i[ create destroy ], module: :transactions
     resource :merge, only: :create, module: :transactions
     resource :separation, only: :create, module: :transactions
+    resource :tax_answer, only: %i[ update destroy ], module: :transactions
   end
   resource :voucher, only: :show
   resource :session, only: %i[ new create destroy ]
@@ -33,6 +34,7 @@ Rails.application.routes.draw do
     resource :replacement, only: :create, module: :bank_accounts
   end
   resources :rules, only: %i[ index update destroy ]
+  resources :tax_labels, only: %i[ create update ]
   resources :categories, only: %i[ index show update destroy ] do
     resource :merge, only: :create, module: :categories
     resource :exclusion, only: %i[ create destroy ], module: :categories

@@ -1,0 +1,15 @@
+donations:
+  user: one
+  name: Donations
+
+medical:
+  user: one
+  name: Medical
+
+side_work:
+  user: one
+  name: Side work
+
+medical_two:
+  user: two
+  name: Medical
