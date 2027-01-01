@@ -1,0 +1,7 @@
+<%# locals: (group:) %>
+<span id="<%= dom_id group.tax_label, :missing_receipts %>">
+  <% if group.missing_receipts.positive? %>
+    <span class="hidden @md:inline" aria-hidden="true">·</span>
+    <%= pluralize number_with_delimiter(group.missing_receipts), "receipt" %> missing
+  <% end %>
+</span>

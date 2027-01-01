@@ -26,6 +26,11 @@
             <% end %>
           </div>
           <p class="text-secondary"><%= pluralize number_with_delimiter(@folder.count), "transaction" %></p>
+          <% if demo? %>
+            <p class="text-tertiary">Receipts: Not available in the demo</p>
+          <% else %>
+            <%= render "taxes/receipts_count", folder: @folder %>
+          <% end %>
         <% else %>
           <p class="text-md font-medium">Nothing is labelled for <%= year %> yet.</p>
           <p class="text-pretty text-secondary">Give a transaction a tax label with the folder button on its row, or the Taxes field when you open it.</p>

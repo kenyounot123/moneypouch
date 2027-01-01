@@ -16,6 +16,10 @@ module Transaction::Receiptable
   end
 
   class_methods do
+    def receipt_types
+      RECEIPT_SIGNATURES.keys
+    end
+
     def erase
       with_receipt.destroy_all
       delete_all
@@ -42,6 +46,10 @@ module Transaction::Receiptable
       with_lock { update!(receipt: blob) }
       true
     end
+  end
+
+  def remove_receipt
+    receipt.purge_later
   end
 
   def hand_receipt_to(rows)

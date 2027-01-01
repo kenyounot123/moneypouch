@@ -73,14 +73,43 @@ class TaxesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "$4,056.12", response.body
   end
 
+  test "counts the receipts, says how many each label is missing, and offers each row what it can do" do
+    shelter, food, radio = [ "Animal Shelter", "Food Bank", "Public Radio" ].map { |name| add(-5_000, "2026-03-01", name).tap { |row| row.label_for_taxes(@donations) } }
+    software = add(-2_000, "2026-04-01", "Design software").tap { |row| row.label_for_taxes(@side_work) }
+    give_receipt(shelter)
+    give_receipt(software, JPEG)
+
+    get tax_url(2026)
+
+    assert_select "#receipts_count", text: "Receipts 2 of 4"
+    assert_select "##{dom_id(@donations, :missing_receipts)}", text: /· 2 receipts missing/
+    assert_select "##{dom_id(@side_work, :missing_receipts)}", text: /\A\s*\z/
+    assert_select "##{dom_id(shelter)} a[href=?][target=_blank][aria-label=?]", transaction_receipt_path(shelter), "Receipt for Animal Shelter", text: "Receipt"
+    assert_select "##{dom_id(shelter)} input[type=file]", count: 0
+    [ food, radio ].each do |row|
+      assert_select "##{dom_id(row)} form[action=?][data-sheet-stays] input[type=file][accept=?]",
+        transaction_receipt_path(row), "image/jpeg,image/png,image/webp,application/pdf"
+    end
+
+    food.update!(discarded_at: Time.current)
+    get tax_url(2026)
+
+    assert_select "#receipts_count", text: "Receipts 2 of 3"
+    assert_select "##{dom_id(@donations, :missing_receipts)}", text: /· 1 receipt missing/
+  end
+
   test "runs as many queries for many rows as for few" do
-    add(-100, "2026-01-01", "Red Cross").label_for_taxes(@donations)
+    first = add(-100, "2026-01-01", "Red Cross")
+    first.label_for_taxes(@donations)
+    give_receipt(first)
     add(-200, "2026-01-02", "Red Cross")
     get tax_url(2026)
     few = count_queries { get tax_url(2026) }
 
     20.times do |index|
-      add(-100, "2026-03-01", "Shop #{index}").label_for_taxes(@side_work)
+      labelled = add(-100, "2026-03-01", "Shop #{index}")
+      labelled.label_for_taxes(@side_work)
+      give_receipt(labelled)
       add(-200, "2026-03-02", "Shop #{index}")
     end
 

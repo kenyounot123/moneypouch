@@ -13,6 +13,10 @@ class TaxFolder
     def count
       transactions.size
     end
+
+    def missing_receipts
+      transactions.count { |transaction| !transaction.receipt? }
+    end
   end
 
   Suggestion = Data.define(:transaction, :tax_label)
@@ -34,10 +38,14 @@ class TaxFolder
 
   def groups
     @groups ||= begin
-      rows = @user.transactions.with_tax_label.occurred_in(dates).latest.includes(:category, :tax_label).group_by(&:tax_label)
+      rows = @user.transactions.with_tax_label.occurred_in(dates).latest.includes(:category, :tax_label).with_attached_receipt.group_by(&:tax_label)
 
       @user.tax_labels.alphabetically.map { |tax_label| Group.new(tax_label:, transactions: rows.fetch(tax_label, [])) }
     end
+  end
+
+  def group_for(tax_label)
+    groups.find { |group| group.tax_label == tax_label }
   end
 
   def spent
@@ -50,6 +58,10 @@ class TaxFolder
 
   def count
     groups.sum(&:count)
+  end
+
+  def receipts_count
+    count - groups.sum(&:missing_receipts)
   end
 
   def suggestions(in_month: nil)

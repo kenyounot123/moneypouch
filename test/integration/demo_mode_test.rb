@@ -21,7 +21,7 @@ class DemoModeTest < ActionDispatch::IntegrationTest
         [ :get, new_import_path ], [ :post, imports_path ], [ :delete, import_path(import) ],
         [ :get, edit_import_columns_path(import) ], [ :patch, import_columns_path(import) ],
         [ :get, edit_import_categories_path(import) ], [ :patch, import_categories_path(import) ], [ :post, import_transactions_path(import) ],
-        [ :get, transaction_receipt_path(receipted) ]
+        [ :get, transaction_receipt_path(receipted) ], [ :patch, transaction_receipt_path(receipted) ], [ :delete, transaction_receipt_path(receipted) ]
       ]
 
       requests.each do |verb, path|
@@ -40,6 +40,27 @@ class DemoModeTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_nil users(:one).reload.simplefin_access
+  end
+
+  test "the demo says receipts are not available where they would be added" do
+    row = users(:one).transactions.create!(name: "Red Cross", amount_in_cents: -5_000, occurred_on: "2026-05-01")
+    row.label_for_taxes(tax_labels(:donations))
+    sign_in_as users(:one)
+
+    with_demo do
+      get edit_transaction_path(row)
+      assert_select "##{dom_id(row, :receipt)}", text: /Not available in the demo/
+
+      get tax_path(2026)
+      assert_select "main p", text: "Receipts: Not available in the demo"
+      assert_select "main input[type=file]", count: 0
+      assert_select "##{dom_id(tax_labels(:donations), :missing_receipts)}", count: 0
+
+      patch transaction_receipt_path(row), params: { receipt: { file: upload("a.pdf", PDF) } }
+      assert_response :not_found
+    end
+
+    assert_equal 0, ActiveStorage::Blob.count
   end
 
   test "an import upload is not found in the demo and saves nothing" do

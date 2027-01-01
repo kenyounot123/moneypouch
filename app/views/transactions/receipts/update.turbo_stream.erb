@@ -1,0 +1,9 @@
+<%= turbo_stream.replace dom_id(@transaction, :receipt), partial: "transactions/receipts/field",
+  locals: { transaction: @transaction, error: @transaction.errors[:receipt].first } %>
+<% if @folder %>
+  <%= turbo_stream.replace dom_id(@transaction, :row_receipt), partial: "taxes/receipt",
+    locals: { transaction: @transaction, error: (@transaction.errors[:receipt].first unless turbo_frame_request?) } %>
+  <%= turbo_stream.replace "receipts_count", partial: "taxes/receipts_count", locals: { folder: @folder } %>
+  <%= turbo_stream.replace dom_id(@transaction.tax_label, :missing_receipts), partial: "taxes/missing_receipts",
+    locals: { group: @folder.group_for(@transaction.tax_label) } %>
+<% end %>
