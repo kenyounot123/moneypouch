@@ -17,6 +17,7 @@ class Transaction::DownloadTest < ActiveSupport::TestCase
   end
 
   test "a download imported into the account it came from adds nothing, typed-in and bank rows alike" do
+    travel_to Time.utc(2026, 10, 6, 18)
     one = users(:one)
     activate(connect_simplefin(one))
     one.transactions.create!(name: "Blue Bottle", amount_in_cents: -550, occurred_on: "2026-10-01", category: categories(:food))

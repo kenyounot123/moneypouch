@@ -28,6 +28,7 @@ class User::SandboxTest < ActiveSupport::TestCase
   end
 
   test "deleting expired sandboxes leaves no row behind and keeps everyone else" do
+    travel_to Time.utc(2026, 10, 6, 18)
     before = row_counts
     sandbox = User.create_sandbox
     fill_every_table_for(sandbox)
