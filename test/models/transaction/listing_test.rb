@@ -66,6 +66,7 @@ class Transaction::ListingTest < ActiveSupport::TestCase
   end
 
   test "counts the rows needing a category among the others the search narrows to, whether or not it asks for them" do
+    travel_to Time.utc(2026, 10, 6, 18)
     activate(connect_simplefin)
     savings = BankAccount.find_by!(external_id: "Demo Savings")
     needing = users(:one).transactions.from_bank_account(savings).needing_category.count
