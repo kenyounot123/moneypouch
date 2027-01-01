@@ -159,6 +159,23 @@ class TaxFolder::ArchiveTest < ActiveSupport::TestCase
     assert_equal [ "Total", "1", "1.00", "0.00", "0", "1" ], csv("Summary.csv").last
   end
 
+  test "asks the database the same questions however many rows there are" do
+    account = @user.create_simplefin_access!(status: :active).bank_accounts.create!(external_id: "checking", name: "Checking", currency: "USD")
+    sync = account.simplefin_access.syncs.create!
+    bank_row = lambda do |index|
+      row = add(-100, "2026-01-01", "Shop #{index}", @medical, category: @health)
+      account.bank_transactions.create!(transaction_id: row.id, simplefin_sync: sync, external_id: index.to_s,
+        amount_in_cents: -100, occurred_on: "2026-01-01", description: "Shop", name_key: "shop")
+      give_receipt(row)
+    end
+    bank_row.call(0)
+    few = count_queries { folder.zip.close! }
+
+    (1..5).each { |index| bank_row.call(index) }
+
+    assert_equal few, count_queries { folder.zip.close! }
+  end
+
   private
     def add(cents, date, name, tax_label, category: nil, note: nil)
       @user.transactions.create!(amount_in_cents: cents, occurred_on: date, name:, tax_label:, category:, note:)
