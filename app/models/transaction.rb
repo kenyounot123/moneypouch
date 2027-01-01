@@ -1,5 +1,5 @@
 class Transaction < ApplicationRecord
-  include Bankable, Broadcastable, Categorizable, Discardable, Exportable, Importable, Mergeable, Searchable, Taxable
+  include Bankable, Broadcastable, Categorizable, Discardable, Exportable, Importable, Mergeable, Receiptable, Searchable, Taxable
 
   RECENT_ROWS = 7
 

@@ -1,0 +1,48 @@
+module Transaction::Receiptable
+  extend ActiveSupport::Concern
+
+  LARGEST_RECEIPT = 10.megabytes
+  RECEIPT_SIGNATURES = {
+    "image/jpeg" => /\A\xFF\xD8\xFF/n,
+    "image/png" => /\A\x89PNG\r\n\x1A\n/n,
+    "image/webp" => /\ARIFF....WEBP/mn,
+    "application/pdf" => /\A%PDF-/n
+  }
+
+  included do
+    has_one_attached :receipt
+  end
+
+  def receipt?
+    receipt.attached?
+  end
+
+  def keep_receipt(file)
+    content_type = receipt_type_of(file)
+
+    if content_type.nil?
+      refuse_receipt "Choose a photo or a PDF."
+    elsif file.size > LARGEST_RECEIPT
+      refuse_receipt "That file is over 10 MB."
+    else
+      blob = ActiveStorage::Blob.create_and_upload!(io: file.tempfile, filename: file.original_filename, content_type:, identify: false)
+      with_lock { update!(receipt: blob) }
+      true
+    end
+  end
+
+  private
+    def receipt_type_of(file)
+      if file.respond_to?(:tempfile)
+        start = file.tempfile.read(12).to_s
+        file.tempfile.rewind
+
+        RECEIPT_SIGNATURES.find { |_, signature| signature.match?(start) }&.first
+      end
+    end
+
+    def refuse_receipt(reason)
+      errors.add(:receipt, reason)
+      false
+    end
+end
