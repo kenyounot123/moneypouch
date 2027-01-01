@@ -23,5 +23,8 @@
     <%= render layout: "help/topics/part", locals: { part: "Category", left_out: "The last one used for that name" } do %>
       <%= example_tag "#food", :category %>
     <% end %>
+    <%= render layout: "help/topics/part", locals: { part: "Tax label", left_out: "None" } do %>
+      <%= example_tag "!medical", :tax_label %>, or the start of one, like <%= example_tag "!med", :tax_label %>
+    <% end %>
   </dl>
 </div>

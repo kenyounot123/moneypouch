@@ -3,7 +3,7 @@ module Transaction::Shorthand
   MISSING_NAME = "Type a name, like coffee"
   MISSING_DATE = "Pick a date"
 
-  Parts = Data.define(:name, :amount_in_cents, :signed, :category_word, :occurred_on, :dated, :tokens, :errors)
+  Parts = Data.define(:name, :amount_in_cents, :signed, :category_word, :tax_label_word, :occurred_on, :dated, :tokens, :errors)
   Word = Data.define(:text, :start)
   Token = Data.define(:kind, :start, :finish)
   Aim = Data.define(:on, :exact)
@@ -12,12 +12,13 @@ module Transaction::Shorthand
     .flat_map { |month, number| [ [ month.downcase, number ], [ month[0, 3].downcase, number ] ] }
     .to_h.merge("sept" => 9).freeze
   FULL_WEEKDAYS = Date::DAYNAMES.map(&:downcase).each_with_index.to_h.freeze
-  MARKERS = { "#" => :category, "@" => :date }.freeze
+  MARKERS = { "#" => :category, "@" => :date, "!" => :tax_label }.freeze
   DAY = /\A(\d{1,2})(?:st|nd|rd|th)?\z/i
   YEAR = /\A\d{4}\z/
   SLASH_DATE = %r{\A@?(\d{1,2})/(\d{1,2})(?:/(\d{2}|\d{4}))?\z}
   ISO_DATE = /\A@?(\d{4})-(\d{1,2})-(\d{1,2})\z/
   CATEGORY = /\A#(\S*?)[[:punct:]]*\z/
+  TAX_LABEL = /\A!(\S*?)[[:punct:]]*\z/
   AMOUNT = /\A(?<sign>[+-])?(?<symbol>\$)?(?<dollars>\d{1,3}(?:,\d{3})+|\d+)?(?:\.(?<cents>\d{1,2}))?\z/
   MAX_DOLLAR_DIGITS = 7
   LEAP_CYCLE_YEARS = 4
@@ -38,12 +39,13 @@ module Transaction::Shorthand
       tokens = []
       dated_on = month_name_date(words, today, tokens) || numeric_date(words, today, tokens) || relative_date(words, today, tokens)
       category_word = take(words, :category, tokens) { |word| word[CATEGORY, 1].presence }
+      tax_label_word = take(words, :tax_label, tokens) { |word| word[TAX_LABEL, 1].presence }
       take_markers(words, tokens)
       amount_in_cents, signed = take_amount(words, tokens)
       name = words.map(&:text).join(" ")
       errors = [ (MISSING_AMOUNT unless amount_in_cents), (MISSING_NAME if name.empty?) ].compact.freeze
 
-      Parts.new(name:, amount_in_cents:, signed: signed.present?, category_word:, occurred_on: dated_on || today, dated: dated_on.present?,
+      Parts.new(name:, amount_in_cents:, signed: signed.present?, category_word:, tax_label_word:, occurred_on: dated_on || today, dated: dated_on.present?,
         tokens: tokens.sort_by(&:start).freeze, errors:)
     end
 

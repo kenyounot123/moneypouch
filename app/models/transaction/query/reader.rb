@@ -71,7 +71,7 @@ class Transaction::Query::Reader
       if tax_label
         clause(:tax_label, raw, "Taxes: #{tax_label.name}", ->(transactions) { transactions.labelled(tax_label) })
       else
-        problem(:tax_label, raw, "No tax label matches “#{match[1]}”.")
+        problem(:tax_label, raw, TaxLabel.no_match_message(match[1]))
       end
     end
 

@@ -1,5 +1,6 @@
 <div class="relative rounded-lg border border-primary bg-level-2 shadow-xs focus-within:border-(--ring-color-focus)" data-controller="composer" data-composer-voucher-url-value="<%= voucher_path %>"
-  data-composer-categories-value="<%= category_names.to_json %>" data-composer-today-value="<%= Date.current.iso8601 %>"
+  data-composer-categories-value="<%= category_names.to_json %>"
+  data-composer-tax-labels-value="<%= tax_label_tokens(tax_labels) %>" data-composer-today-value="<%= Date.current.iso8601 %>"
   data-action="mousemove@window->composer#point turbo:morph@document->composer#sync turbo:frame-render->composer#refresh">
   <%= form_with url: transactions_path, data: { action: "turbo:submit-end->composer#finish" }, class: "flex h-15 shrink-0 items-center gap-3 pr-2 pl-5" do |form| %>
     <%= icon_tag "plus", class: "size-4.5 bg-data" %>

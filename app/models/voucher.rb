@@ -1,7 +1,7 @@
 class Voucher
   attr_reader :shorthand, :calendar
 
-  delegate :name, :category_word, :occurred_on, :tokens, :errors, to: :parts
+  delegate :name, :category_word, :tax_label_word, :occurred_on, :tokens, to: :parts
 
   def initialize(shorthand, user:, today:, complete: false, calendar: nil)
     @shorthand = shorthand.to_s
@@ -21,6 +21,12 @@ class Voucher
     return @category if defined?(@category)
 
     @category = resolve_category(completion || name)
+  end
+
+  def tax_label
+    return @tax_label if defined?(@tax_label)
+
+    @tax_label = (@user.tax_labels.closest_to(tax_label_word) if tax_label_word)
   end
 
   def amount_in_cents
@@ -49,6 +55,10 @@ class Voucher
     category.present? && category_word.nil?
   end
 
+  def errors
+    [ *parts.errors, unmatched_tax_label_error ].compact
+  end
+
   def valid?
     errors.empty?
   end
@@ -58,7 +68,7 @@ class Voucher
   end
 
   def attributes
-    { name:, amount_in_cents:, occurred_on:, category:, shorthand: }
+    { name:, amount_in_cents:, occurred_on:, category:, tax_label:, shorthand: }
   end
 
   private
@@ -81,7 +91,13 @@ class Voucher
     end
 
     def completable?
-      typed.gsub(/\s/, "").length >= 2 && !typed.match?(/[\d#@$+]/)
+      typed.gsub(/\s/, "").length >= 2 && !typed.match?(/[\d#@$+!]/)
+    end
+
+    def unmatched_tax_label_error
+      if tax_label_word && tax_label.nil?
+        TaxLabel.no_match_message(tax_label_word)
+      end
     end
 
     def resolve_category(name)

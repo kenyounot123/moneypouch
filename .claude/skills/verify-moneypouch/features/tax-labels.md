@@ -8,13 +8,14 @@
 - Keys: Enter on the folder button opens the menu with the current choice focused, Up and Down move and wrap, Enter saves, Escape closes and returns to the button. Left and Right do not step the month while it is open. A page refresh closes it. A pick by mouse or touch leaves focus off the row, so the tag shows once the pointer leaves; a pick by key returns focus to the folder.
 - Tag: a labelled row reads `Taxes: <label>`, after the name from `@xl` and in the second line below that. From `@xl` the tag and `Excluded` step aside while the row's actions show, and a long label is cut short. In a tight row the note gives way first, then the tag down to `Taxe…`, and the name last.
 - Sheet: the `Taxes` field (`#sheet_taxes`) lists `Not answered`, each label, and `Not for taxes`. A change saves at once and closes the sheet, as a category does. This is the only way to answer below `@xl`.
+- Adding: `!word` in the composer labels the new row, see [voucher.md](voucher.md) for how the word is read and [composer.md](composer.md) for its list, preview, and color.
 - Settings: the `Tax labels` section (`#tax_labels`) renames each label and adds one (`POST /tax_labels`, `PATCH /tax_labels/:id`, `TaxLabelsController`). A taken name reads `<name> is already a tax label.` in `#alert` and changes nothing. Rename and Add keep the page where it is, also after arriving through `#tax_labels`. There is no delete.
 - Search: `!word` in the Transactions search finds the label `TaxLabel.closest_to` picks: the exact name, else the only label that starts with the word, ignoring case, spaces, and punctuation. The token reads `Taxes: <label>`, several labels mean any of them, and it narrows with every other token. An unknown word carries `No tax label matches “word”.` The popup offers the labels after `!` and for a word that starts one, and Help's search topic lists `!medical`.
 - Merges: `Same transaction` and `Same account` carry the answer to the row that stays. A label beats `Not for taxes`, which beats not answered, and two labels keep the staying row's. A deleted row brought back from a kept copy takes that copy's answer.
 
 ## How to get to it (user POV)
 
-Transactions in the sidebar, then the folder on a row, or tap a row on a phone. Settings holds the labels, and `Edit labels` in the row menu goes there.
+Type `!medical` while adding. Or Transactions in the sidebar, then the folder on a row, or tap a row on a phone. Settings holds the labels, and `Edit labels` in the row menu goes there.
 
 ## Driving it with mp.mjs
 

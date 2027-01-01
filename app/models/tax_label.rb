@@ -15,6 +15,10 @@ class TaxLabel < ApplicationRecord
       STARTERS.each { |name| create!(name:) }
     end
 
+    def no_match_message(word)
+      "No tax label matches “#{word}”."
+    end
+
     def closest_to(word)
       key = Transaction::Query.squash(word)
 

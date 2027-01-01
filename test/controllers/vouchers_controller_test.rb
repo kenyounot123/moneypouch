@@ -51,6 +51,21 @@ class VouchersControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-marks=?]", [ [ "money_in", 9, 14 ], [ "date", 15, 16 ] ].to_json
   end
 
+  test "names the tax label the line would save and marks it" do
+    get voucher_url(shorthand: "CVS 24.10 !med")
+
+    assert_select "turbo-frame#voucher", text: /ok · \$24.10 · Uncategorized · Taxes: Medical · Today/
+    assert_select "[data-reading=taxes] .text-tax", text: "Medical"
+    assert_select "[data-marks=?]", [ [ "amount", 4, 9 ], [ "tax_label", 10, 14 ] ].to_json
+  end
+
+  test "holds back ok and the tax label for a word that matches none" do
+    get voucher_url(shorthand: "coffee 5 !nope")
+
+    assert_select "turbo-frame#voucher", text: /\A\s*\$5.00 · Uncategorized · Today\s+format:/
+    assert_select "[data-reading=taxes]", count: 0
+  end
+
   test "puts money in with no category in Income, and leaves money out Uncategorized" do
     get voucher_url(shorthand: "Bonus +2000")
     assert_select "turbo-frame#voucher", text: /ok · \+\$2,000.00 · Income · Today/
@@ -89,7 +104,7 @@ class VouchersControllerTest < ActionDispatch::IntegrationTest
   test "shows the format and the parts still to type for empty shorthand" do
     get voucher_url(shorthand: "")
 
-    assert_select "turbo-frame#voucher", text: /\A\s*format: coffee 5.50 @yesterday #food\s+money in: paycheck \+2400\s+Name\s+Required/
+    assert_select "turbo-frame#voucher", text: /\A\s*format: coffee 5.50 @yesterday #food !medical\s+money in: paycheck \+2400\s+Name\s+Required/
   end
 
   test "offers a used name only when asked" do

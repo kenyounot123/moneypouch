@@ -90,6 +90,9 @@
   --violet-300: oklch(79% 0.100 315);
   --violet-600: oklch(53% 0.150 315);
 
+  --teal-300: oklch(81% 0.090 200);
+  --teal-600: oklch(52% 0.088 205);
+
   --font-pixel: "Pixelify Sans", "Geist", ui-sans-serif, sans-serif;
 }
 
@@ -119,6 +122,7 @@
   --text-color-amount: light-dark(var(--gold-600), var(--gold-300));
   --text-color-date: light-dark(var(--blue-600), var(--blue-300));
   --text-color-category: light-dark(var(--violet-600), var(--violet-300));
+  --text-color-tax: light-dark(var(--teal-600), var(--teal-300));
 
   --border-color-primary: light-dark(var(--slate-300), var(--slate-700));
   --border-color-secondary: light-dark(var(--slate-200), var(--slate-850));

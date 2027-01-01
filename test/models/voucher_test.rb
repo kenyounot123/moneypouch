@@ -4,7 +4,7 @@ class VoucherTest < ActiveSupport::TestCase
   SUNDAY = Date.new(2026, 9, 27)
 
   test "returns the attributes a transaction saves" do
-    assert_equal({ name: "coffee", amount_in_cents: -550, occurred_on: Date.new(2026, 9, 26), category: nil, shorthand: "coffee 5.50 yesterday" },
+    assert_equal({ name: "coffee", amount_in_cents: -550, occurred_on: Date.new(2026, 9, 26), category: nil, tax_label: nil, shorthand: "coffee 5.50 yesterday" },
       build("coffee 5.50 yesterday").attributes)
   end
 
@@ -73,6 +73,46 @@ class VoucherTest < ActiveSupport::TestCase
     user = users(:one)
 
     assert_queries_count(0) { assert_nil build("5.50", user:).category }
+  end
+
+  test "finds a tax label by its whole name or a start of it" do
+    assert_equal [ tax_labels(:medical), tax_labels(:side_work), tax_labels(:side_work) ],
+      [ "CVS 5 !med", "CVS 5 !side", "CVS 5 !SideWork" ].map { |shorthand| build(shorthand).tax_label }
+  end
+
+  test "refuses a tax word that matches no label and makes none" do
+    assert_no_difference "TaxLabel.count" do
+      voucher = build("coffee 5 !nope")
+
+      assert_equal [ nil, false, [ "No tax label matches “nope”." ] ], [ voucher.tax_label, voucher.valid?, voucher.errors ]
+    end
+  end
+
+  test "refuses a tax word that fits two labels" do
+    users(:one).tax_labels.create!(name: "Side hustle")
+
+    assert_equal [ "No tax label matches “side”." ], build("coffee 5 !side").errors
+  end
+
+  test "lists an unmatched tax word after the other missing parts" do
+    assert_equal [ "Type an amount, like 5.50", "No tax label matches “nope”." ], build("coffee !nope").errors
+  end
+
+  test "matches a tax word only among the user's own labels" do
+    assert_nil build("coffee 5 !side", user: users(:two)).tax_label
+  end
+
+  test "asks for the tax label once, and only when the line has a bang word" do
+    user = users(:one)
+
+    assert_queries_count(0) do
+      [ "coffee 5", "coffee 5 !" ].each { |shorthand| assert_nil build(shorthand, user:).tax_label }
+    end
+    assert_queries_count(1) do
+      voucher = build("coffee 5 !med", user:)
+      2.times { voucher.tax_label }
+      voucher.valid?
+    end
   end
 
   test "is dated only when the shorthand names a date" do
@@ -145,11 +185,11 @@ class VoucherTest < ActiveSupport::TestCase
     assert_nil complete("Ly").completion
   end
 
-  test "completes only shorthand of two or more letters without amount, date, or category marks" do
+  test "completes only shorthand of two or more letters without amount, date, category, or tax label marks" do
     add "B2 Cafe", "2026-09-01"
 
-    assert_equal [ nil, nil, nil, nil, nil, "Blue Bottle", nil ],
-      [ "B", "B2", "Blue #", "Blue @", "Blue $", "  Bl", "Blue Bottle 5" ].map { |shorthand| complete(shorthand).completion }
+    assert_equal [ nil, nil, nil, nil, nil, nil, "Blue Bottle", nil ],
+      [ "B", "B2", "Blue #", "Blue @", "Blue $", "Blue !", "  Bl", "Blue Bottle 5" ].map { |shorthand| complete(shorthand).completion }
     assert_nil build("Bl").completion
   end
 
