@@ -252,6 +252,8 @@ Every command works the same in PowerShell, Command Prompt, and macOS or Linux t
 
 Everything MoneyPouch keeps is in the `moneypouch-data` volume. That includes the secret key that MoneyPouch makes the first time it starts. The key signs the cookie that keeps you signed in, and encrypts your SimpleFIN connection. A backup of the volume holds both your data and the key, so keep your backups private.
 
+Receipts are ordinary files in the volume and are not encrypted, so keep backups private.
+
 ### Back up
 
 Stop MoneyPouch, copy its data to a `moneypouch-backup` folder in the current folder, and start it again:
