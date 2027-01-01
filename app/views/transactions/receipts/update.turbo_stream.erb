@@ -4,6 +4,7 @@
   <%= turbo_stream.replace dom_id(@transaction, :row_receipt), partial: "taxes/receipt",
     locals: { transaction: @transaction, error: (@transaction.errors[:receipt].first unless turbo_frame_request?) } %>
   <%= turbo_stream.replace "receipts_count", partial: "taxes/receipts_count", locals: { folder: @folder } %>
+  <%= turbo_stream.replace "tax_folder_contents", partial: "taxes/download_contents", locals: { folder: @folder } %>
   <%= turbo_stream.replace dom_id(@transaction.tax_label, :missing_receipts), partial: "taxes/missing_receipts",
     locals: { group: @folder.group_for(@transaction.tax_label) } %>
 <% end %>

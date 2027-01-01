@@ -1,0 +1,22 @@
+<%# locals: (folder:) %>
+<% parts = [ [ "Summary", "A total for each label, on one page" ], [ "Transactions", "#{pluralize number_with_delimiter(folder.count), "row"} in a spreadsheet" ] ] %>
+<% unless demo? %>
+  <% parts << [ "Receipts", "#{pluralize number_with_delimiter(folder.receipts_count), "file"}, named by date and place" ] %>
+<% end %>
+<div id="tax_folder_contents" class="flex flex-col gap-5">
+  <ul class="flex flex-col gap-3">
+    <% parts.each do |name, description| %>
+      <li class="flex items-start gap-3">
+        <%= icon_tag "check", class: "mt-1 text-success" %>
+        <div>
+          <p class="font-medium"><%= name %></p>
+          <p class="text-sm text-tertiary"><%= description %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if folder.missing_receipts.positive? && !demo? %>
+    <p class="rounded-md bg-highlight/30 px-3 py-2 text-sm"><%= pluralize number_with_delimiter(folder.missing_receipts), "receipt" %> missing. You can download now and again later.</p>
+  <% end %>
+</div>

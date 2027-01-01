@@ -210,6 +210,40 @@ class TaxesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Private/, count: 0
   end
 
+  test "offers the download and says what is in it and what is missing" do
+    give_receipt add(-100, "2026-01-01", "Red Cross").tap { |row| row.label_for_taxes(@donations) }
+    add(-200, "2026-01-02", "Food Bank").label_for_taxes(@donations)
+
+    get tax_url(2026)
+
+    assert_select "button[data-dialog-opener-id-param=tax_folder_download]:not([disabled])", text: "Get my tax folder"
+    assert_select "#tax_folder_download h2", text: "Your 2026 tax folder"
+    assert_select "#tax_folder_contents li", count: 3
+    assert_select "#tax_folder_contents li", text: /2 rows in a spreadsheet/
+    assert_select "#tax_folder_contents li", text: /1 file, named by date and place/
+    assert_select "#tax_folder_contents", text: /1 receipt missing\. You can download now and again later\./
+    assert_select "#tax_folder_download a[href=?][data-turbo=false]", tax_download_path(2026), text: "Download"
+  end
+
+  test "turns the download off when nothing is labelled, and says why" do
+    get tax_url(2026)
+
+    assert_select "button[disabled][aria-describedby=nothing_labelled]", text: "Get my tax folder"
+    assert_select "#nothing_labelled", text: "Nothing is labelled for 2026 yet."
+    assert_select "#tax_folder_download", count: 0
+  end
+
+  test "offers the download in the demo without receipts" do
+    add(-100, "2026-01-01", "Red Cross").label_for_taxes(@donations)
+
+    with_demo do
+      get tax_url(2026)
+    end
+
+    assert_select "#tax_folder_contents li", count: 2
+    assert_select "#tax_folder_contents", text: /receipt/i, count: 0
+  end
+
   private
     def add(cents, date, name)
       @user.transactions.create!(amount_in_cents: cents, occurred_on: date, name:)

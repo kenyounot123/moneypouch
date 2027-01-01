@@ -28,6 +28,10 @@ export default class extends Controller {
     closeOnMorph(this.element, event)
   }
 
+  keepOpen(event) {
+    if (event.target === this.element && event.detail.attributeName === "open") event.preventDefault()
+  }
+
   forget() {
     this.frameTarget.removeAttribute("src")
   }
